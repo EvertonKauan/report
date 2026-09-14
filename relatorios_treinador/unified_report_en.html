@@ -1,0 +1,1585 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Coach report</title>
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --surface: #fff;
+        --surface2: #f0f2f5;
+        --line: #dfe3e8;
+        --tx: #1a1d21;
+        --tx2: #5b6570;
+        --tx3: #8b949e;
+        --accent: #2f6fd0;
+        --ok: #0f8a4f;
+        --warn: #c07000;
+        --bad: #c23b3b;
+        --c-prep: #a3a3a3;
+        --c-reset: #7c8b9c;
+        --c-approach: #0ea5e9;
+        --c-grip: #e59500;
+        --c-attack: #e0447c;
+        --c-ground: #0f8a4f;
+        --lowconf: #8b5cf6;
+        --gi-branco: #9aa1a9;
+        --gi-branco-bg: #eef0f2;
+        --gi-branco-tx: #4a525a;
+        --gi-branco-ink: #fff;
+        --gi-azul: #2a78d6;
+        --gi-azul-bg: #e2ecfa;
+        --gi-azul-tx: #1a5aa8;
+        --radius: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14171a;
+          --surface: #1c2024;
+          --surface2: #23282d;
+          --line: #333a41;
+          --tx: #e8eaed;
+          --tx2: #a8b0b8;
+          --tx3: #7a828a;
+          --accent: #6ea8ff;
+          --ok: #3fbf7f;
+          --warn: #e0a33c;
+          --bad: #e8736f;
+          --c-prep: #6b6b6b;
+          --c-reset: #66788a;
+          --c-approach: #2596d1;
+          --c-grip: #c98200;
+          --c-attack: #c93a6d;
+          --c-ground: #12784a;
+          --lowconf: #a78bfa;
+          --gi-branco: #e4e7ea;
+          --gi-branco-bg: #2f343a;
+          --gi-branco-tx: #e4e7ea;
+          --gi-branco-ink: #1c2024;
+          --gi-azul: #4a90e2;
+          --gi-azul-bg: #1d2c44;
+          --gi-azul-tx: #8fbdf0;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--tx);
+        font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+      a { color: var(--accent); }
+      h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
+      h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -0.01em; }
+      p { margin: 0 0 10px; }
+      svg.ic { display: block; flex: none; transform: translateZ(0); }
+
+      .top { background: var(--surface); border-bottom: 1px solid var(--line); padding: 12px 0; }
+      .top .wrap { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; }
+      .top .id { color: var(--tx3); font-size: 13px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+      .chip { background: var(--surface2); border: 1px solid var(--line); border-radius: 99px;
+              padding: 3px 11px; font-size: 12.5px; color: var(--tx2); white-space: nowrap; }
+      .chip .sw {
+        display: inline-block; width: 10px; height: 10px; border-radius: 3px;
+        vertical-align: -1px; margin-right: 5px; box-shadow: 0 0 0 1px var(--line);
+      }
+      .chip b { color: var(--tx); font-variant-numeric: tabular-nums; }
+      .chip.alert { border-color: var(--warn); color: var(--warn); }
+      .chip.alert b { color: var(--warn); }
+      .chip.ok { border-color: var(--ok); color: var(--ok); }
+      .chip.ok b { color: var(--ok); }
+      .chip.bad { border-color: var(--bad); color: var(--bad); }
+      .chip.bad b { color: var(--bad); }
+
+      #match-select {
+        font: inherit; font-size: 14px; font-weight: 600; padding: 7px 12px;
+        border-radius: 8px; border: 1px solid var(--line); background: var(--surface2);
+        color: var(--tx); cursor: pointer; width: 100%; max-width: 420px;
+      }
+      .select-row { display: flex; align-items: center; gap: 10px; width: 100%; flex-wrap: wrap; }
+      .select-row label { font-size: 12.5px; color: var(--tx3); }
+
+      .stage {
+        position: sticky; top: 0; z-index: 40; background: var(--bg);
+        border-bottom: 1px solid var(--line); box-shadow: 0 6px 18px -14px rgba(0, 0, 0, 0.5);
+        will-change: transform;
+      }
+      .stage-grid { display: grid; grid-template-columns: minmax(0, 534px) minmax(240px, 470px);
+                    gap: 20px; padding: 12px 0 8px; align-items: start; }
+      .stage.collapsed .stage-grid { display: none; }
+      video { width: 100%; max-height: 34vh; background: #000; border-radius: var(--radius); display: block; }
+      .now { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+      .now-head { display: flex; align-items: center; gap: 14px; }
+      .now-clock { font-size: 25px; font-weight: 700; letter-spacing: -0.02em;
+                   font-variant-numeric: tabular-nums; line-height: 1; }
+      .now-sub { font-size: 12px; color: var(--tx3); font-variant-numeric: tabular-nums; }
+      .now-phase { display: flex; align-items: center; gap: 7px; font-weight: 650; font-size: 14px; }
+      .now-phase .pic { width: 26px; height: 26px; border-radius: 7px; display: grid;
+                         place-items: center; color: #fff; flex: none; }
+      .now-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
+      .now-detail { font-size: 13.5px; color: var(--tx2); line-height: 1.45; }
+      .btnrow { display: flex; flex-wrap: wrap; gap: 6px; }
+      button { font: inherit; }
+      .btn { background: var(--surface); border: 1px solid var(--line); color: var(--tx);
+             border-radius: 7px; padding: 5px 11px; font-size: 13px; cursor: pointer; }
+      .btn:hover { border-color: var(--accent); color: var(--accent); }
+      .btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+      .strip-box { padding: 10px 0 10px; }
+      .stripwrap { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: start; }
+      .striplabels { display: flex; flex-direction: column; gap: 3px; font-size: 10px;
+                     color: var(--tx3); text-align: right; padding-right: 8px; }
+      .striplabels div { height: 19px; line-height: 19px; }
+      .striplabels .b { height: 26px; line-height: 26px; }
+      .strip { position: relative; cursor: crosshair; user-select: none; }
+      .band { position: relative; height: 26px; border-radius: 5px; overflow: hidden; background: var(--surface2); }
+      .band i { position: absolute; top: 0; bottom: 0; display: block; }
+      .mrow { position: relative; height: 19px; margin-top: 3px; }
+      .mrow .m { position: absolute; top: 0; transform: translateX(-50%); width: 19px; height: 19px;
+                 display: grid; place-items: center; cursor: pointer; border-radius: 6px;
+                 background: var(--surface); box-shadow: 0 0 0 1.5px var(--surface); }
+      .mrow .m svg { width: 15px; height: 15px; }
+      .mrow .m:hover { z-index: 9; box-shadow: 0 0 0 2px var(--tx); }
+      .outside { position: absolute; top: 0; bottom: 33px; pointer-events: none; z-index: 4;
+                 background: repeating-linear-gradient(-45deg, var(--bg) 0 4px, transparent 4px 8px);
+                 opacity: 0.82; border-radius: 5px; }
+      .bound { position: absolute; top: -3px; bottom: 31px; width: 2px; background: var(--accent);
+               pointer-events: none; z-index: 6; box-shadow: 0 0 0 1.5px var(--bg); }
+      .bounds { position: relative; height: 16px; margin-top: 1px; }
+      .bounds span { position: absolute; top: 0; font-size: 10.5px; font-weight: 700; color: var(--accent);
+                     white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+      .bounds .bend { flex-direction: row-reverse; transform: translateX(-100%); }
+      .playhead { position: absolute; top: -3px; bottom: 31px; width: 2px; background: var(--tx);
+                  pointer-events: none; z-index: 8; border-radius: 2px; }
+      .playhead::before { content: ""; position: absolute; top: -4px; left: -4px; width: 10px; height: 10px;
+                           border-radius: 50%; background: var(--tx); }
+      .axis { position: relative; height: 14px; margin-top: 2px; }
+      .axis span { position: absolute; transform: translateX(-50%); font-size: 10.5px; color: var(--tx3);
+                   font-variant-numeric: tabular-nums; }
+      .legend-row { display: flex; align-items: center; gap: 16px; margin-top: 9px; }
+      .legend { display: flex; flex-wrap: wrap; gap: 5px 15px; font-size: 11.5px; color: var(--tx2);
+                align-items: center; flex: 1; min-width: 0; }
+      .legend-row .btn { flex: none; white-space: nowrap; }
+      .legend span { display: flex; align-items: center; gap: 5px; }
+      .legend i.sw { display: block; width: 10px; height: 10px; border-radius: 2px; }
+      .legend svg { width: 14px; height: 14px; }
+
+      section { padding: 30px 0; border-top: 1px solid var(--line); }
+      section:first-of-type { border-top: none; }
+      .lede { color: var(--tx2); margin: 0 0 18px; font-size: 14.5px; }
+
+      .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+      .card { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--tx3);
+              border-radius: var(--radius); padding: 14px 16px; }
+      .card.ok { border-left-color: var(--ok); }
+      .card.warn { border-left-color: var(--warn); }
+      .card.info { border-left-color: var(--accent); }
+      .card.none { border-left-color: var(--tx3); opacity: 0.72; }
+      .card.none .k { color: var(--tx3); }
+      .card.none .big { font-size: 19px; color: var(--tx3); letter-spacing: 0; }
+      .card .k { font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+                 display: flex; align-items: center; gap: 6px; }
+      .card.ok .k { color: var(--ok); }
+      .card.warn .k { color: var(--warn); }
+      .card.info .k { color: var(--accent); }
+      .card .k svg { width: 15px; height: 15px; }
+      .card .big { font-size: 27px; font-weight: 700; letter-spacing: -0.02em; margin: 5px 0 2px;
+                   font-variant-numeric: tabular-nums; }
+      .card .t { font-weight: 600; margin-bottom: 5px; }
+      .card .d { font-size: 13.5px; color: var(--tx2); line-height: 1.5; }
+      .card .acts { margin-top: 10px; }
+
+      .moments { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+                 overflow: hidden; }
+      .mo { display: grid; grid-template-columns: 80px 26px minmax(0, 1fr) auto; gap: 11px; padding: 9px 14px;
+            align-items: center; border-top: 1px solid var(--line); cursor: pointer; background: none;
+            border-left: 0; border-right: 0; border-bottom: 0; text-align: left; color: inherit; width: 100%; }
+      .mo:first-child { border-top: none; }
+      .mo:hover { background: var(--surface2); }
+      .mo.cur { background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+      .mo .tm { font-variant-numeric: tabular-nums; color: var(--tx2); font-size: 13px; }
+      .mo .tm small { display: block; font-size: 10.5px; color: var(--tx3); }
+      .mo .pic { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: #fff; }
+      .mo .pic svg { width: 17px; height: 17px; }
+      .mo .tt { font-size: 14px; }
+      .mo .dd { font-size: 12.5px; color: var(--tx2); display: block; margin-top: 1px; }
+      .mo .pl { font-size: 11px; color: var(--tx3); opacity: 0; white-space: nowrap; }
+      .mo:hover .pl { opacity: 1; }
+
+      .atk { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+      .acard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+               padding: 13px 14px; cursor: pointer; position: relative; overflow: hidden; }
+      .acard:hover { border-color: var(--accent); }
+      .acard::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+      .acard.gi-branco::after { background: var(--gi-branco); }
+      .acard.gi-azul::after { background: var(--gi-azul); }
+      .acard.gi-none::after { background: var(--line); }
+      .acard .hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+      .acard .n { font-size: 11.5px; color: var(--tx3); font-weight: 700; letter-spacing: 0.06em; }
+      .acard .pic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+                    color: #fff; flex: none; }
+      .acard .pic svg { width: 20px; height: 20px; }
+      .acard .tm { font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums;
+                   letter-spacing: -0.02em; margin: 3px 0 1px; }
+      .acard .sub { font-size: 11.5px; color: var(--tx3); margin-bottom: 7px; font-variant-numeric: tabular-nums; }
+      .acard .out { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+      .acard .out.solo { color: var(--ok); }
+      .acard .out.def { color: var(--tx2); }
+      .acard .tech { font-size: 12.5px; color: var(--tx2); }
+      .acard .bar { height: 4px; border-radius: 2px; background: var(--surface2); margin-top: 7px; overflow: hidden; }
+      .acard .bar i { display: block; height: 100%; background: var(--tx3); }
+      .acard .bar i.ok { background: var(--ok); }
+      .acard .bar i.warn { background: var(--warn); }
+      .acard .bar i.bad { background: var(--bad); }
+      .acard .pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+      .acard .match-tag { font-size: 11px; color: var(--tx3); margin-top: 6px; }
+
+      details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 9px; }
+      summary { cursor: pointer; padding: 12px 16px; font-weight: 600; font-size: 14.5px; list-style: none;
+                display: flex; align-items: center; gap: 10px; }
+      summary::-webkit-details-marker { display: none; }
+      summary::before { content: ""; width: 7px; height: 7px; flex: none; margin-left: 2px;
+                        border-right: 2px solid var(--tx3); border-bottom: 2px solid var(--tx3);
+                        transform: rotate(-45deg) translate(-1px, -1px); transition: transform 0.15s; }
+      details[open] > summary::before { transform: rotate(45deg) translate(-2px, -2px); }
+      summary:hover { color: var(--accent); }
+      summary .cnt { margin-left: auto; font-weight: 400; font-size: 12.5px; color: var(--tx3); }
+      details .body { padding: 2px 16px 16px; }
+      details .body > .note:first-child { margin-top: 0; }
+
+      table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--line);
+              border-radius: var(--radius); overflow: hidden; font-size: 14px; }
+      th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em;
+           color: var(--tx2); padding: 9px 13px; border-bottom: 1px solid var(--line); background: var(--surface2);
+           font-weight: 600; }
+      td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+      td { padding: 9px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      tr:last-child td { border-bottom: none; }
+      .tbl-scroll { overflow-x: auto; }
+      .rf { display: flex; align-items: center; gap: 9px; }
+      .rf .pic { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center;
+                 color: #fff; background: var(--accent); flex: none; }
+      .rf .pic svg { width: 18px; height: 18px; }
+      .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+      .pill.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+      .pill.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+      .pill.bad { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+      .pill.mute { background: var(--surface2); color: var(--tx2); }
+      .pill.gi-branco { background: var(--gi-branco-bg); color: var(--gi-branco-tx); box-shadow: inset 0 0 0 1px var(--gi-branco); }
+      .pill.gi-azul { background: var(--gi-azul-bg); color: var(--gi-azul-tx); box-shadow: inset 0 0 0 1px var(--gi-azul); }
+      .seek { background: none; border: 1px solid var(--line); color: var(--tx2); border-radius: 6px;
+              padding: 2px 8px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+      .seek:hover { border-color: var(--accent); color: var(--accent); }
+
+      .tempo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .tq { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px 14px; }
+      .tq.off { opacity: 0.55; }
+      .tq h4 { margin: 0 0 3px; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+      .tq .cx { font-size: 11px; color: var(--tx3); margin-bottom: 9px; min-height: 26px; line-height: 1.3; }
+      .tq .row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 12.5px; }
+      .tq .row .lb { width: 74px; color: var(--tx2); flex: none; }
+      .tq .row .tk { flex: 1; height: 7px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+      .tq .row .tk i { display: block; height: 100%; border-radius: 4px; }
+      .tq .row .vl { width: 34px; text-align: right; font-variant-numeric: tabular-nums; color: var(--tx2); }
+
+      .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+      .panel h4 { margin: 0 0 10px; font-size: 15px; }
+      .panel ul { margin: 0; padding-left: 19px; }
+      .panel li { margin-bottom: 9px; font-size: 14px; line-height: 1.5; }
+      .panel li:last-child { margin-bottom: 0; }
+      .panel li .a2 { color: var(--tx2); display: block; font-size: 13px; margin-top: 2px; }
+      .note { font-size: 13px; color: var(--tx3); line-height: 1.55; margin-top: 14px; }
+      .global-banner { background: var(--surface2); border: 1px solid var(--line); border-radius: var(--radius);
+                        padding: 12px 16px; margin-bottom: 18px; font-size: 13.5px; color: var(--tx2); }
+
+      @media (max-width: 860px) {
+        .stage-grid { grid-template-columns: 1fr; }
+        .tempo { grid-template-columns: repeat(2, 1fr); }
+        .stage { position: static; }
+        video { max-height: none; }
+      }
+      @media print {
+        .stage, .top { position: static; }
+        video, .seek, .btnrow { display: none; }
+        body { background: #fff; }
+        section { page-break-inside: avoid; }
+      }
+    </style>
+  </head>
+  <body>
+    <svg aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden">
+      <symbol id="ic-attempt" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="5.6" r="2.4" fill="currentColor" stroke="none" />
+          <path d="M6 8.2v6.1M6 14.3l-2.1 5M6 14.3l2.3 5" />
+          <path d="M6.6 10.4c4.6-2.6 9.2-1.3 11.4 2.9" />
+          <circle cx="19.2" cy="16.6" r="2.3" fill="currentColor" stroke="none" />
+          <path d="M17.6 14.9 14 11.6" />
+        </g>
+      </symbol>
+      <symbol id="ic-tachi" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="14.4" r="2.3" fill="currentColor" stroke="none" />
+          <path d="M11 16.7v3.1M11 19.8l-2.4 2.1M11 19.8l2.6 2.1M11 17.3 15.2 14" />
+          <circle cx="4.2" cy="6.8" r="2.1" fill="currentColor" stroke="none" />
+          <path d="M6.3 7.2h9.5M15.8 7.2l3.4-2.6M15.8 7.2l3.4 2.8" />
+        </g>
+      </symbol>
+      <symbol id="ic-sutemi" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="3.6" cy="19.6" r="2.2" fill="currentColor" stroke="none" />
+          <path d="M5.8 19.6h7.8M13.6 19.6l3.2-2.2M13.6 19.6l2.8 2.4" />
+          <circle cx="19.8" cy="6" r="2.1" fill="currentColor" stroke="none" />
+          <path d="M17.7 6.6 8.4 10.2M8.4 10.2 5 8.2M8.4 10.2l-2.8 2.8" />
+        </g>
+      </symbol>
+      <symbol id="ic-ground" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="4.4" cy="7.6" r="2.2" fill="currentColor" stroke="none" />
+          <path d="M6.6 7.6h8.2M14.8 7.6l3.6-2.2M14.8 7.6l3.4 2.4" />
+          <circle cx="19.6" cy="17.6" r="2.2" fill="currentColor" stroke="none" />
+          <path d="M17.4 17.6H9.2M9.2 17.6l-3.6-2.2M9.2 17.6l-3.4 2.4" />
+        </g>
+      </symbol>
+      <symbol id="ic-grip" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="5.2" r="2.3" fill="currentColor" stroke="none" />
+          <path d="M6 7.5v6.2M6 13.7l-2.2 4.8M6 13.7l2.2 4.8" />
+          <circle cx="18" cy="5.2" r="2.3" fill="currentColor" stroke="none" />
+          <path d="M18 7.5v6.2M18 13.7l-2.2 4.8M18 13.7l2.2 4.8" />
+          <path d="M6 9.4 18 11.8M18 9.4 6 11.8" />
+        </g>
+      </symbol>
+      <symbol id="ic-mate" viewBox="0 0 24 24">
+        <g fill="currentColor" stroke="none">
+          <rect x="5.4" y="10.2" width="13.2" height="11" rx="4.4" />
+          <rect x="6.9" y="4.6" width="2.9" height="7.6" rx="1.45" />
+          <rect x="10.5" y="2.6" width="2.9" height="9.6" rx="1.45" />
+          <rect x="14.1" y="4.2" width="2.9" height="8" rx="1.45" />
+          <rect x="2.1" y="10.6" width="2.9" height="7.4" rx="1.45" transform="rotate(-32 3.55 14.3)" />
+        </g>
+      </symbol>
+      <symbol id="ic-winner" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 2.4 10.7 9M17 2.4 13.3 9" />
+          <circle cx="12" cy="15.2" r="5.9" />
+          <circle cx="12" cy="15.2" r="1.9" fill="currentColor" stroke="none" />
+        </g>
+      </symbol>
+      <symbol id="ic-judogi" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8.8 3.4 3.2 7.1l2.5 4.1 1.9-1.3v10.7h8.8V9.9l1.9 1.3 2.5-4.1-5.6-3.7z" />
+          <path d="M8.8 3.4 12 9.9l3.2-6.5" />
+          <path d="M7.6 15.1h8.8" />
+        </g>
+      </symbol>
+      <symbol id="ic-wait" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3h12M6 21h12" />
+          <path d="M7.8 3v3.2c0 2.4 4.2 4.2 4.2 5.8s-4.2 3.4-4.2 5.8V21" />
+          <path d="M16.2 3v3.2c0 2.4-4.2 4.2-4.2 5.8s4.2 3.4 4.2 5.8V21" />
+        </g>
+      </symbol>
+      <symbol id="ic-approach" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="3.6" cy="6" r="2.1" fill="currentColor" stroke="none" />
+          <path d="M3.6 8.1v4.8M3.6 12.9 1.7 17.6M3.6 12.9l1.9 4.7" />
+          <circle cx="20.4" cy="6" r="2.1" fill="currentColor" stroke="none" />
+          <path d="M20.4 8.1v4.8M20.4 12.9l-1.9 4.7M20.4 12.9l1.9 4.7" />
+          <path d="M8.2 9.4 11.4 12.4 8.2 15.4M15.8 9.4l-3.2 3 3.2 3" />
+        </g>
+      </symbol>
+      <symbol id="ic-standup" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="14" cy="5.8" r="2.4" fill="currentColor" stroke="none" />
+          <path d="M14 8.2v6.2M14 14.4l-2.4 5.2M14 14.4l2.6 5.2M14 10.2l4 2.2" />
+          <path d="M5 20V8.4M5 8.4 2.4 11.2M5 8.4l2.6 2.8" />
+        </g>
+      </symbol>
+      <symbol id="ic-ippon" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10" cy="4.4" r="2.3" fill="currentColor" stroke="none" />
+          <path d="M10 6.7v7.5M10 14.2l-2.6 3.8M10 14.2l2.8 3.8M10 9.4 15.4 9.4" />
+          <path d="M15.4 9.4V2.4" />
+        </g>
+      </symbol>
+      <symbol id="ic-flag" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 21V3.4" />
+          <path d="M6 4.4h13.6l-2.8 4.2 2.8 4.2H6" />
+        </g>
+      </symbol>
+      <symbol id="ic-warn" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3.4 22.2 20.8H1.8Z" />
+          <path d="M12 10v4.6" />
+          <circle cx="12" cy="17.8" r="1.15" fill="currentColor" stroke="none" />
+        </g>
+      </symbol>
+    </svg>
+
+    <div class="top">
+      <div class="wrap">
+        <h1 id="hdr-title">Coach report</h1>
+        <span class="id" id="hdr-id"></span>
+        <div class="select-row" style="margin-left: auto; max-width: 100%; width: auto;">
+          <label for="match-select">Match:</label>
+          <select id="match-select"></select>
+        </div>
+        <div class="chips" id="hdr-chips"></div>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="wrap">
+        <div class="stage-grid">
+          <div>
+            <video id="v" preload="metadata" playsinline controls>
+              <source id="v-source" src="" type="video/mp4" />
+              <p style="color: #fff; padding: 20px">Video not found.</p>
+            </video>
+          </div>
+          <div class="now">
+            <div class="now-head">
+              <div>
+                <div class="now-clock" id="now-clock">0:00</div>
+                <div class="now-sub" id="now-sub"></div>
+              </div>
+              <div class="now-phase"><span class="pic" id="now-pic"></span><span id="now-phase"></span></div>
+            </div>
+            <div>
+              <div class="now-title" id="now-title"></div>
+              <div class="now-detail" id="now-detail"></div>
+            </div>
+            <div class="btnrow">
+              <button class="btn" id="btn-prev">⟵ previous</button>
+              <button class="btn" id="btn-next">next ⟶</button>
+              <button class="btn" id="btn-loop" title="Loop the current action">↻ loop</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap strip-box">
+        <div class="stripwrap">
+          <div class="striplabels">
+            <div class="b">phase</div>
+            <div>attacks</div>
+            <div>technique</div>
+            <div>referee</div>
+          </div>
+          <div class="strip" id="strip">
+            <div class="band" id="band"></div>
+            <div class="mrow" id="row-att"></div>
+            <div class="mrow" id="row-tech"></div>
+            <div class="mrow" id="row-ref"></div>
+            <div class="axis" id="axis"></div>
+            <div class="bounds" id="bounds"></div>
+            <div id="masks"></div>
+            <div class="playhead" id="ph" style="left: 0"></div>
+          </div>
+        </div>
+        <div class="legend-row">
+          <div class="legend" id="legend"></div>
+          <button class="btn" id="btn-collapse">hide video</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <section id="leitura">
+        <h2>Coach view</h2>
+        <div class="global-banner" id="global-banner" style="display: none">
+          <span id="global-banner-txt"></span> There is no single video to show here: pick one match in
+          the menu above to see its timeline and video.
+        </div>
+        <p class="lede" id="leitura-lede"></p>
+        <div class="cards" id="cards"></div>
+      </section>
+
+      <section id="roteiro">
+        <h2>Match timeline</h2>
+        <p class="lede">
+          Click any row to jump to that action. <span class="kbd">←</span> <span class="kbd">→</span>
+          step between actions, <span class="kbd">space</span> toggles play/pause.
+        </p>
+        <div class="moments" id="moments"></div>
+      </section>
+
+      <section id="ataques">
+        <h2>The attacks</h2>
+        <p class="lede" id="atk-lede"></p>
+        <div class="atk" id="atk"></div>
+      </section>
+
+      <section id="detalhes">
+        <h2>Details</h2>
+        <p class="lede">Checks that stay out of the main read.</p>
+
+        <details id="det-ref">
+          <summary>Referee × video<span class="cnt" id="cnt-ref"></span></summary>
+          <div class="body">
+            <div class="tbl-scroll"><table id="reftbl"></table></div>
+            <div class="panel" style="margin-top: 14px">
+              <h4>Events missing from the annotation</h4>
+              <ul id="ref-missing"></ul>
+            </div>
+          </div>
+        </details>
+
+        <details id="det-compare">
+          <summary>Match by match<span class="cnt" id="cnt-compare"></span></summary>
+          <div class="body">
+            <div class="tbl-scroll"><table id="compare"></table></div>
+            <div class="note" id="compare-note"></div>
+          </div>
+        </details>
+
+        <details id="det-h2h">
+          <summary>Head-to-head <span class="pill warn" style="margin-left: 8px">experimental</span><span class="cnt" id="cnt-h2h"></span></summary>
+          <div class="body">
+            <div class="tbl-scroll"><table id="h2h"></table></div>
+            <div class="panel" style="margin-top: 14px">
+              <h4>Attacks before a settled grip <span class="pill warn" style="margin-left: 6px">experimental</span></h4>
+              <div class="note" id="grip-note" style="margin-top: 0"></div>
+            </div>
+          </div>
+        </details>
+
+        <details id="det-pace">
+          <summary>Pace per minute<span class="cnt">60s blocks of video</span></summary>
+          <div class="body">
+            <div class="tempo" id="tempo"></div>
+            <div class="note" id="tempo-note"></div>
+          </div>
+        </details>
+
+        <details id="det-checks">
+          <summary>Data checks<span class="cnt" id="cnt-checks"></span></summary>
+          <div class="body">
+            <div class="panel"><ul id="checks-list"></ul></div>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <script>
+      const MATCHES = {"gramd_slam_dusseldorf_2020": {"video": "gramd slam dusseldorf 2020.mp4", "match_id": "gramd slam dusseldorf 2020", "video_dur": 409.09, "fps": 30.0, "frames": 12271, "match_start": 34.63, "match_end": 399.57, "match_dur": 364.93, "pre": 34.63, "post": 9.52, "n_segments": 155, "n_match_segments": 152, "segments": [{"phase": "start", "start": 0.0, "dur": 18.5, "end": 18.5, "in_match": false}, {"phase": "positioning", "start": 18.5, "dur": 16.13, "end": 34.63, "in_match": false}, {"phase": "approaching", "start": 34.63, "dur": 2.03, "end": 36.67, "in_match": true}, {"phase": "engaging", "start": 36.67, "dur": 9.4, "end": 46.07, "in_match": true}, {"phase": "throwing", "start": 46.07, "dur": 1.1, "end": 47.17, "in_match": true}, {"phase": "engaging", "start": 47.17, "dur": 11.87, "end": 59.03, "in_match": true}, {"phase": "throwing", "start": 59.03, "dur": 0.2, "end": 59.23, "in_match": true}, {"phase": "engaging", "start": 59.23, "dur": 0.73, "end": 59.97, "in_match": true}, {"phase": "disengaging", "start": 59.97, "dur": 0.3, "end": 60.27, "in_match": true}, {"phase": "engaging", "start": 60.27, "dur": 0.03, "end": 60.3, "in_match": true}, {"phase": "throwing", "start": 60.3, "dur": 2.5, "end": 62.8, "in_match": true}, {"phase": "separating", "start": 62.8, "dur": 1.8, "end": 64.6, "in_match": true}, {"phase": "positioning", "start": 64.6, "dur": 15.07, "end": 79.67, "in_match": true}, {"phase": "approaching", "start": 79.67, "dur": 2.47, "end": 82.13, "in_match": true}, {"phase": "engaging", "start": 82.13, "dur": 10.37, "end": 92.5, "in_match": true}, {"phase": "throwing", "start": 92.5, "dur": 0.37, "end": 92.87, "in_match": true}, {"phase": "engaging", "start": 92.87, "dur": 5.1, "end": 97.97, "in_match": true}, {"phase": "throwing", "start": 97.97, "dur": 0.83, "end": 98.8, "in_match": true}, {"phase": "ground", "start": 98.8, "dur": 0.77, "end": 99.57, "in_match": true}, {"phase": "separating", "start": 99.57, "dur": 2.13, "end": 101.7, "in_match": true}, {"phase": "approaching", "start": 101.7, "dur": 0.03, "end": 101.73, "in_match": true}, {"phase": "engaging", "start": 101.73, "dur": 0.3, "end": 102.03, "in_match": true}, {"phase": "disengaging", "start": 102.03, "dur": 2.37, "end": 104.4, "in_match": true}, {"phase": "separating", "start": 104.4, "dur": 0.03, "end": 104.43, "in_match": true}, {"phase": "positioning", "start": 104.43, "dur": 1.5, "end": 105.93, "in_match": true}, {"phase": "approaching", "start": 105.93, "dur": 1.77, "end": 107.7, "in_match": true}, {"phase": "engaging", "start": 107.7, "dur": 12.67, "end": 120.37, "in_match": true}, {"phase": "throwing", "start": 120.37, "dur": 1.07, "end": 121.43, "in_match": true}, {"phase": "engaging", "start": 121.43, "dur": 2.53, "end": 123.97, "in_match": true}, {"phase": "disengaging", "start": 123.97, "dur": 2.37, "end": 126.33, "in_match": true}, {"phase": "separating", "start": 126.33, "dur": 0.03, "end": 126.37, "in_match": true}, {"phase": "approaching", "start": 126.37, "dur": 0.87, "end": 127.23, "in_match": true}, {"phase": "engaging", "start": 127.23, "dur": 1.83, "end": 129.07, "in_match": true}, {"phase": "disengaging", "start": 129.07, "dur": 1.3, "end": 130.37, "in_match": true}, {"phase": "engaging", "start": 130.37, "dur": 9.13, "end": 139.5, "in_match": true}, {"phase": "throwing", "start": 139.5, "dur": 0.93, "end": 140.43, "in_match": true}, {"phase": "ground", "start": 140.43, "dur": 2.2, "end": 142.63, "in_match": true}, {"phase": "separating", "start": 142.63, "dur": 2.87, "end": 145.5, "in_match": true}, {"phase": "positioning", "start": 145.5, "dur": 7.0, "end": 152.5, "in_match": true}, {"phase": "approaching", "start": 152.5, "dur": 1.87, "end": 154.37, "in_match": true}, {"phase": "engaging", "start": 154.37, "dur": 0.6, "end": 154.97, "in_match": true}, {"phase": "disengaging", "start": 154.97, "dur": 0.9, "end": 155.87, "in_match": true}, {"phase": "engaging", "start": 155.87, "dur": 3.97, "end": 159.83, "in_match": true}, {"phase": "disengaging", "start": 159.83, "dur": 0.27, "end": 160.1, "in_match": true}, {"phase": "separating", "start": 160.1, "dur": 0.03, "end": 160.13, "in_match": true}, {"phase": "approaching", "start": 160.13, "dur": 1.2, "end": 161.33, "in_match": true}, {"phase": "engaging", "start": 161.33, "dur": 0.03, "end": 161.37, "in_match": true}, {"phase": "disengaging", "start": 161.37, "dur": 0.5, "end": 161.87, "in_match": true}, {"phase": "engaging", "start": 161.87, "dur": 4.83, "end": 166.7, "in_match": true}, {"phase": "throwing", "start": 166.7, "dur": 0.4, "end": 167.1, "in_match": true}, {"phase": "engaging", "start": 167.1, "dur": 8.63, "end": 175.73, "in_match": true}, {"phase": "throwing", "start": 175.73, "dur": 0.6, "end": 176.33, "in_match": true}, {"phase": "engaging", "start": 176.33, "dur": 0.23, "end": 176.57, "in_match": true}, {"phase": "throwing", "start": 176.57, "dur": 0.57, "end": 177.13, "in_match": true}, {"phase": "engaging", "start": 177.13, "dur": 4.67, "end": 181.8, "in_match": true}, {"phase": "throwing", "start": 181.8, "dur": 0.63, "end": 182.43, "in_match": true}, {"phase": "engaging", "start": 182.43, "dur": 1.4, "end": 183.83, "in_match": true}, {"phase": "throwing", "start": 183.83, "dur": 1.33, "end": 185.17, "in_match": true}, {"phase": "ground", "start": 185.17, "dur": 14.43, "end": 199.6, "in_match": true}, {"phase": "separating", "start": 199.6, "dur": 1.03, "end": 200.63, "in_match": true}, {"phase": "approaching", "start": 200.63, "dur": 0.03, "end": 200.67, "in_match": true}, {"phase": "engaging", "start": 200.67, "dur": 0.03, "end": 200.7, "in_match": true}, {"phase": "throwing", "start": 200.7, "dur": 0.2, "end": 200.9, "in_match": true}, {"phase": "ground", "start": 200.9, "dur": 5.4, "end": 206.3, "in_match": true}, {"phase": "separating", "start": 206.3, "dur": 2.37, "end": 208.67, "in_match": true}, {"phase": "positioning", "start": 208.67, "dur": 5.1, "end": 213.77, "in_match": true}, {"phase": "waiting", "start": 213.77, "dur": 6.9, "end": 220.67, "in_match": true}, {"phase": "approaching", "start": 220.67, "dur": 2.4, "end": 223.07, "in_match": true}, {"phase": "engaging", "start": 223.07, "dur": 12.77, "end": 235.83, "in_match": true}, {"phase": "throwing", "start": 235.83, "dur": 0.2, "end": 236.03, "in_match": true}, {"phase": "engaging", "start": 236.03, "dur": 0.23, "end": 236.27, "in_match": true}, {"phase": "throwing", "start": 236.27, "dur": 0.73, "end": 237.0, "in_match": true}, {"phase": "engaging", "start": 237.0, "dur": 1.87, "end": 238.87, "in_match": true}, {"phase": "throwing", "start": 238.87, "dur": 0.57, "end": 239.43, "in_match": true}, {"phase": "engaging", "start": 239.43, "dur": 7.43, "end": 246.87, "in_match": true}, {"phase": "throwing", "start": 246.87, "dur": 0.97, "end": 247.83, "in_match": true}, {"phase": "ground", "start": 247.83, "dur": 3.63, "end": 251.47, "in_match": true}, {"phase": "separating", "start": 251.47, "dur": 3.73, "end": 255.2, "in_match": true}, {"phase": "positioning", "start": 255.2, "dur": 3.83, "end": 259.03, "in_match": true}, {"phase": "approaching", "start": 259.03, "dur": 2.17, "end": 261.2, "in_match": true}, {"phase": "engaging", "start": 261.2, "dur": 1.57, "end": 262.77, "in_match": true}, {"phase": "disengaging", "start": 262.77, "dur": 0.83, "end": 263.6, "in_match": true}, {"phase": "separating", "start": 263.6, "dur": 0.4, "end": 264.0, "in_match": true}, {"phase": "positioning", "start": 264.0, "dur": 0.5, "end": 264.5, "in_match": true}, {"phase": "approaching", "start": 264.5, "dur": 1.0, "end": 265.5, "in_match": true}, {"phase": "engaging", "start": 265.5, "dur": 2.2, "end": 267.7, "in_match": true}, {"phase": "disengaging", "start": 267.7, "dur": 0.23, "end": 267.93, "in_match": true}, {"phase": "engaging", "start": 267.93, "dur": 0.1, "end": 268.03, "in_match": true}, {"phase": "disengaging", "start": 268.03, "dur": 0.03, "end": 268.07, "in_match": true}, {"phase": "separating", "start": 268.07, "dur": 0.57, "end": 268.63, "in_match": true}, {"phase": "approaching", "start": 268.63, "dur": 0.03, "end": 268.67, "in_match": true}, {"phase": "engaging", "start": 268.67, "dur": 0.7, "end": 269.37, "in_match": true}, {"phase": "throwing", "start": 269.37, "dur": 0.9, "end": 270.27, "in_match": true}, {"phase": "ground", "start": 270.27, "dur": 2.17, "end": 272.43, "in_match": true}, {"phase": "separating", "start": 272.43, "dur": 2.13, "end": 274.57, "in_match": true}, {"phase": "positioning", "start": 274.57, "dur": 1.83, "end": 276.4, "in_match": true}, {"phase": "approaching", "start": 276.4, "dur": 0.03, "end": 276.43, "in_match": true}, {"phase": "engaging", "start": 276.43, "dur": 0.03, "end": 276.47, "in_match": true}, {"phase": "disengaging", "start": 276.47, "dur": 0.03, "end": 276.5, "in_match": true}, {"phase": "separating", "start": 276.5, "dur": 0.97, "end": 277.47, "in_match": true}, {"phase": "positioning", "start": 277.47, "dur": 1.4, "end": 278.87, "in_match": true}, {"phase": "waiting", "start": 278.87, "dur": 1.83, "end": 280.7, "in_match": true}, {"phase": "approaching", "start": 280.7, "dur": 2.3, "end": 283.0, "in_match": true}, {"phase": "engaging", "start": 283.0, "dur": 12.3, "end": 295.3, "in_match": true}, {"phase": "throwing", "start": 295.3, "dur": 2.07, "end": 297.37, "in_match": true}, {"phase": "ground", "start": 297.37, "dur": 4.07, "end": 301.43, "in_match": true}, {"phase": "separating", "start": 301.43, "dur": 4.03, "end": 305.47, "in_match": true}, {"phase": "positioning", "start": 305.47, "dur": 2.0, "end": 307.47, "in_match": true}, {"phase": "approaching", "start": 307.47, "dur": 1.63, "end": 309.1, "in_match": true}, {"phase": "engaging", "start": 309.1, "dur": 0.57, "end": 309.67, "in_match": true}, {"phase": "disengaging", "start": 309.67, "dur": 1.23, "end": 310.9, "in_match": true}, {"phase": "separating", "start": 310.9, "dur": 0.03, "end": 310.93, "in_match": true}, {"phase": "positioning", "start": 310.93, "dur": 0.3, "end": 311.23, "in_match": true}, {"phase": "approaching", "start": 311.23, "dur": 0.87, "end": 312.1, "in_match": true}, {"phase": "engaging", "start": 312.1, "dur": 1.9, "end": 314.0, "in_match": true}, {"phase": "throwing", "start": 314.0, "dur": 0.17, "end": 314.17, "in_match": true}, {"phase": "engaging", "start": 314.17, "dur": 7.1, "end": 321.27, "in_match": true}, {"phase": "throwing", "start": 321.27, "dur": 1.63, "end": 322.9, "in_match": true}, {"phase": "engaging", "start": 322.9, "dur": 5.37, "end": 328.27, "in_match": true}, {"phase": "throwing", "start": 328.27, "dur": 0.53, "end": 328.8, "in_match": true}, {"phase": "engaging", "start": 328.8, "dur": 1.6, "end": 330.4, "in_match": true}, {"phase": "throwing", "start": 330.4, "dur": 0.2, "end": 330.6, "in_match": true}, {"phase": "engaging", "start": 330.6, "dur": 1.47, "end": 332.07, "in_match": true}, {"phase": "throwing", "start": 332.07, "dur": 1.27, "end": 333.33, "in_match": true}, {"phase": "ground", "start": 333.33, "dur": 3.87, "end": 337.2, "in_match": true}, {"phase": "engaging", "start": 337.2, "dur": 0.03, "end": 337.23, "in_match": true}, {"phase": "throwing", "start": 337.23, "dur": 0.4, "end": 337.63, "in_match": true}, {"phase": "engaging", "start": 337.63, "dur": 1.4, "end": 339.03, "in_match": true}, {"phase": "throwing", "start": 339.03, "dur": 0.13, "end": 339.17, "in_match": true}, {"phase": "engaging", "start": 339.17, "dur": 0.03, "end": 339.2, "in_match": true}, {"phase": "disengaging", "start": 339.2, "dur": 0.43, "end": 339.63, "in_match": true}, {"phase": "separating", "start": 339.63, "dur": 0.77, "end": 340.4, "in_match": true}, {"phase": "positioning", "start": 340.4, "dur": 3.67, "end": 344.07, "in_match": true}, {"phase": "waiting", "start": 344.07, "dur": 1.03, "end": 345.1, "in_match": true}, {"phase": "approaching", "start": 345.1, "dur": 0.03, "end": 345.13, "in_match": true}, {"phase": "positioning", "start": 345.13, "dur": 0.87, "end": 346.0, "in_match": true}, {"phase": "approaching", "start": 346.0, "dur": 1.83, "end": 347.83, "in_match": true}, {"phase": "engaging", "start": 347.83, "dur": 2.6, "end": 350.43, "in_match": true}, {"phase": "throwing", "start": 350.43, "dur": 0.3, "end": 350.73, "in_match": true}, {"phase": "engaging", "start": 350.73, "dur": 1.7, "end": 352.43, "in_match": true}, {"phase": "throwing", "start": 352.43, "dur": 2.03, "end": 354.47, "in_match": true}, {"phase": "ground", "start": 354.47, "dur": 2.0, "end": 356.47, "in_match": true}, {"phase": "separating", "start": 356.47, "dur": 6.97, "end": 363.43, "in_match": true}, {"phase": "positioning", "start": 363.43, "dur": 1.9, "end": 365.33, "in_match": true}, {"phase": "approaching", "start": 365.33, "dur": 0.97, "end": 366.3, "in_match": true}, {"phase": "positioning", "start": 366.3, "dur": 1.87, "end": 368.17, "in_match": true}, {"phase": "waiting", "start": 368.17, "dur": 1.0, "end": 369.17, "in_match": true}, {"phase": "approaching", "start": 369.17, "dur": 0.03, "end": 369.2, "in_match": true}, {"phase": "positioning", "start": 369.2, "dur": 0.53, "end": 369.73, "in_match": true}, {"phase": "waiting", "start": 369.73, "dur": 18.7, "end": 388.43, "in_match": true}, {"phase": "approaching", "start": 388.43, "dur": 3.8, "end": 392.23, "in_match": true}, {"phase": "positioning", "start": 392.23, "dur": 0.07, "end": 392.3, "in_match": true}, {"phase": "waiting", "start": 392.3, "dur": 7.23, "end": 399.53, "in_match": true}, {"phase": "approaching", "start": 399.53, "dur": 0.03, "end": 399.57, "in_match": true}, {"phase": "end", "start": 399.57, "dur": 9.43, "end": 409.0, "in_match": false}], "techniques": [{"t": 46.07, "attempt_at": 46.07, "group": "sutemi_waza", "conf": 52, "origin": "auto", "outcome": "defendida"}, {"t": 98.8, "attempt_at": 97.97, "group": "sutemi_waza", "conf": 92, "origin": "auto", "outcome": "solo"}, {"t": 120.37, "attempt_at": 120.37, "group": "sutemi_waza", "conf": 85, "origin": "auto", "outcome": "defendida"}, {"t": 140.43, "attempt_at": 139.5, "group": "sutemi_waza", "conf": 84, "origin": "auto", "outcome": "solo"}, {"t": 175.73, "attempt_at": 175.73, "group": "sutemi_waza", "conf": 79, "origin": "auto", "outcome": "defendida"}, {"t": 236.27, "attempt_at": 236.27, "group": "tachi_waza", "conf": 66, "origin": "auto", "outcome": "defendida"}, {"t": 270.27, "attempt_at": 269.37, "group": "sutemi_waza", "conf": 83, "origin": "auto", "outcome": "solo"}, {"t": 297.37, "attempt_at": 295.3, "group": "sutemi_waza", "conf": 62, "origin": "auto", "outcome": "solo"}, {"t": 321.27, "attempt_at": 321.27, "group": "tachi_waza", "conf": 58, "origin": "auto", "outcome": "defendida"}, {"t": 354.47, "attempt_at": 352.43, "group": "tachi_waza", "conf": 60, "origin": "auto", "outcome": "solo"}], "referee": [{"t": 16.17, "cat": "instructions", "event": "go_to_starting_positions", "note": "", "rel": -18.47, "phase": "start", "edge_gap": 2.33, "edge_t": 18.5, "edge_phase": "positioning", "braco_dominante": "left", "score_apex": 0.8525, "decoded_conf": 0.999}, {"t": 20.27, "cat": "instructions", "event": "stand_up", "note": "", "rel": -14.37, "phase": "positioning", "edge_gap": 1.77, "edge_t": 18.5, "edge_phase": "positioning", "braco_dominante": "right", "score_apex": 0.907, "decoded_conf": 0.654}, {"t": 102.93, "cat": "match_control", "event": "mate", "note": "", "rel": 68.3, "phase": "disengaging", "edge_gap": 0.9, "edge_t": 102.03, "edge_phase": "disengaging", "braco_dominante": "left", "score_apex": 0.8545, "decoded_conf": 0.993}, {"t": 146.53, "cat": "warning", "event": "shido", "note": "", "rel": 111.9, "phase": "positioning", "edge_gap": 1.03, "edge_t": 145.5, "edge_phase": "positioning", "braco_dominante": "right", "score_apex": 0.8935, "decoded_conf": 1.0}, {"t": 206.83, "cat": "match_control", "event": "mate", "note": "", "rel": 172.2, "phase": "separating", "edge_gap": 0.53, "edge_t": 206.3, "edge_phase": "separating", "braco_dominante": "right", "score_apex": 0.8782, "decoded_conf": 0.999}, {"t": 222.5, "cat": "sinalizacao", "event": "sinalizacao", "note": "", "rel": 187.87, "phase": "approaching", "edge_gap": 0.57, "edge_t": 223.07, "edge_phase": "engaging", "braco_dominante": "left", "score_apex": 0.9157, "decoded_conf": null}, {"t": 274.07, "cat": "warning", "event": "shido", "note": "", "rel": 239.43, "phase": "separating", "edge_gap": 0.5, "edge_t": 274.57, "edge_phase": "positioning", "braco_dominante": "right", "score_apex": 0.8203, "decoded_conf": 0.999}, {"t": 299.1, "cat": "match_control", "event": "mate", "note": "", "rel": 264.47, "phase": "ground", "edge_gap": 1.73, "edge_t": 297.37, "edge_phase": "ground", "braco_dominante": "left", "score_apex": 0.9142, "decoded_conf": 0.999}, {"t": 339.2, "cat": "sinalizacao", "event": "sinalizacao", "note": "", "rel": 304.57, "phase": "disengaging", "edge_gap": 0.0, "edge_t": 339.2, "edge_phase": "disengaging", "braco_dominante": "right", "score_apex": 0.8945, "decoded_conf": null}, {"t": 352.57, "cat": "sinalizacao", "event": "sinalizacao", "note": "", "rel": 317.93, "phase": "throwing", "edge_gap": 0.13, "edge_t": 352.43, "edge_phase": "throwing", "braco_dominante": "right", "score_apex": 0.7303, "decoded_conf": null}, {"t": 358.1, "cat": "sinalizacao", "event": "sinalizacao", "note": "", "rel": 323.47, "phase": "separating", "edge_gap": 1.63, "edge_t": 356.47, "edge_phase": "separating", "braco_dominante": "right", "score_apex": 0.7971, "decoded_conf": null}, {"t": 369.0, "cat": "instructions", "event": "fix_judogi", "note": "", "rel": 334.37, "phase": "waiting", "edge_gap": 0.17, "edge_t": 369.17, "edge_phase": "approaching", "braco_dominante": "left", "score_apex": 0.8462, "decoded_conf": 0.999}, {"t": 386.53, "cat": "match_control", "event": "winner_declaration", "note": "", "rel": 351.9, "phase": "waiting", "edge_gap": 1.9, "edge_t": 388.43, "edge_phase": "approaching", "braco_dominante": "left", "score_apex": 0.9749, "decoded_conf": 1.0}], "attempts": [{"n": 1, "start": 46.07, "dur": 1.1, "end": 47.17, "rel": 11.43, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "sutemi_waza", "conf": 52, "tech_origin": "auto", "frames": 33, "attacker": null, "gi": {"pred": "branco", "conf": 0.5135, "source": "modelo"}}, {"n": 2, "start": 97.97, "dur": 0.83, "end": 98.8, "rel": 63.33, "outcome": "solo", "next_phase": "ground", "ground_dur": 0.77, "tech": "sutemi_waza", "conf": 92, "tech_origin": "auto", "frames": 25, "attacker": null, "gi": {"pred": "azul", "conf": 0.5935, "source": "modelo"}}, {"n": 3, "start": 120.37, "dur": 1.07, "end": 121.43, "rel": 85.73, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "sutemi_waza", "conf": 85, "tech_origin": "auto", "frames": 32, "attacker": null, "gi": {"pred": "azul", "conf": 0.6052, "source": "modelo"}}, {"n": 4, "start": 139.5, "dur": 0.93, "end": 140.43, "rel": 104.87, "outcome": "solo", "next_phase": "ground", "ground_dur": 2.2, "tech": "sutemi_waza", "conf": 84, "tech_origin": "auto", "frames": 28, "attacker": null, "gi": {"pred": "branco", "conf": 0.6067, "source": "modelo"}}, {"n": 5, "start": 175.73, "dur": 0.6, "end": 176.33, "rel": 141.1, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "sutemi_waza", "conf": 79, "tech_origin": "auto", "frames": 18, "attacker": null, "gi": {"pred": "azul", "conf": 0.5875, "source": "modelo"}}, {"n": 6, "start": 236.27, "dur": 0.73, "end": 237.0, "rel": 201.63, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "tachi_waza", "conf": 66, "tech_origin": "auto", "frames": 22, "attacker": null, "gi": {"pred": "branco", "conf": 0.57, "source": "modelo"}}, {"n": 7, "start": 269.37, "dur": 0.9, "end": 270.27, "rel": 234.73, "outcome": "solo", "next_phase": "ground", "ground_dur": 2.17, "tech": "sutemi_waza", "conf": 83, "tech_origin": "auto", "frames": 27, "attacker": null, "gi": {"pred": "branco", "conf": 0.5979, "source": "modelo"}}, {"n": 8, "start": 295.3, "dur": 2.07, "end": 297.37, "rel": 260.67, "outcome": "solo", "next_phase": "ground", "ground_dur": 4.07, "tech": "sutemi_waza", "conf": 62, "tech_origin": "auto", "frames": 62, "attacker": null, "gi": {"pred": "branco", "conf": 0.6106, "source": "modelo"}}, {"n": 9, "start": 321.27, "dur": 1.63, "end": 322.9, "rel": 286.63, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "tachi_waza", "conf": 58, "tech_origin": "auto", "frames": 49, "attacker": null, "gi": {"pred": "azul", "conf": 0.632, "source": "modelo"}}, {"n": 10, "start": 352.43, "dur": 2.03, "end": 354.47, "rel": 317.8, "outcome": "solo", "next_phase": "ground", "ground_dur": 2.0, "tech": "tachi_waza", "conf": 60, "tech_origin": "auto", "frames": 61, "attacker": null, "gi": {"pred": "branco", "conf": 0.5287, "source": "modelo"}}], "by_phase": {"approaching": 27.39, "engaging": 151.32, "throwing": 22.83, "disengaging": 10.79, "separating": 29.89, "positioning": 47.44, "ground": 38.54, "waiting": 36.69}, "time_groups": {"active": 212.69, "neutral": 141.41, "standing": 174.15, "ground": 38.54, "ratio": 0.5828}, "pace": {"first_engage": 36.67, "first_engage_rel": 2.03, "first_att": 46.07, "first_att_rel": 11.44, "last_att": 352.43, "last_att_rel": 317.8, "window": 306.36}, "throws": {"n": 10, "solo": 5, "defendida": 5}, "outcomes": {"scores": 0, "shido": 2, "osaekomi": 0, "winner_known": true}, "gi": {"acc": 0.7102, "ran_on": 10, "confirmed": 0, "indefinido": 0, "branco": 6, "azul": 4}, "pov": {"opp": "azul", "mine_n": 6, "mine": {"sutemi_waza": {"n": 4, "solo": 3}, "tachi_waza": {"n": 2, "solo": 1}}, "mine_solo": 4, "theirs_n": 4, "theirs": {"sutemi_waza": {"n": 3, "solo": 1}, "tachi_waza": {"n": 1, "solo": 0}}, "theirs_solo": 1, "suffered": [{"t": 97.97, "rel": 63.33, "tech": "sutemi_waza", "ground": 0.77}], "caused": [{"t": 139.5, "rel": 104.87, "tech": "sutemi_waza", "ground": 2.2}, {"t": 269.37, "rel": 234.73, "tech": "sutemi_waza", "ground": 2.17}, {"t": 295.3, "rel": 260.67, "tech": "sutemi_waza", "ground": 4.07}, {"t": 352.43, "rel": 317.8, "tech": "tachi_waza", "ground": 2.0}], "undetermined": 0, "won": false, "scores_for": 0, "scores_against": 0, "shido_for": 0, "shido_against": 0}, "tempo": [{"lo": 0.0, "hi": 60.0, "trans": 9, "att": 1, "blue": 0.0, "white": 0.0}, {"lo": 60.0, "hi": 120.0, "trans": 18, "att": 1, "blue": 0.0, "white": 0.0}, {"lo": 120.0, "hi": 180.0, "trans": 28, "att": 3, "blue": 0.0, "white": 0.0}, {"lo": 180.0, "hi": 240.0, "trans": 20, "att": 1, "blue": 0.0, "white": 0.0}, {"lo": 240.0, "hi": 300.0, "trans": 31, "att": 2, "blue": 0.0, "white": 0.0}, {"lo": 300.0, "hi": 360.0, "trans": 37, "att": 2, "blue": 0.0, "white": 0.0}, {"lo": 360.0, "hi": 409.09, "trans": 12, "att": 0, "blue": 0.0, "white": 0.0}], "winner": {"color": "azul", "source": "informado pelo usuario (ground truth manual)", "declared_at": null}, "unresolved": {"attacker": 10, "ground_dominance_s": 38.54}, "athlete": "Shohei Ono (JPN)", "athlete_color": "branco", "opponent": "Chang-Rim An (KOR)", "competition": "Grand Slam Düsseldorf 2020", "ono_won": false}, "Grand_Slam_Dusseldorf": {"video": "Grand Slam Düsseldorf.mp4", "match_id": "Grand Slam Düsseldorf", "video_dur": 401.39, "fps": 30.0, "frames": 12042, "match_start": 44.3, "match_end": 399.07, "match_dur": 354.77, "pre": 44.3, "post": 2.32, "n_segments": 144, "n_match_segments": 141, "segments": [{"phase": "start", "start": 0.0, "dur": 29.77, "end": 29.77, "in_match": false}, {"phase": "positioning", "start": 29.77, "dur": 14.53, "end": 44.3, "in_match": false}, {"phase": "approaching", "start": 44.3, "dur": 2.3, "end": 46.6, "in_match": true}, {"phase": "engaging", "start": 46.6, "dur": 9.93, "end": 56.53, "in_match": true}, {"phase": "throwing", "start": 56.53, "dur": 2.4, "end": 58.93, "in_match": true}, {"phase": "engaging", "start": 58.93, "dur": 0.07, "end": 59.0, "in_match": true}, {"phase": "disengaging", "start": 59.0, "dur": 2.6, "end": 61.6, "in_match": true}, {"phase": "separating", "start": 61.6, "dur": 0.47, "end": 62.07, "in_match": true}, {"phase": "positioning", "start": 62.07, "dur": 2.0, "end": 64.07, "in_match": true}, {"phase": "approaching", "start": 64.07, "dur": 2.17, "end": 66.23, "in_match": true}, {"phase": "engaging", "start": 66.23, "dur": 0.03, "end": 66.27, "in_match": true}, {"phase": "disengaging", "start": 66.27, "dur": 0.1, "end": 66.37, "in_match": true}, {"phase": "separating", "start": 66.37, "dur": 1.4, "end": 67.77, "in_match": true}, {"phase": "approaching", "start": 67.77, "dur": 1.37, "end": 69.13, "in_match": true}, {"phase": "engaging", "start": 69.13, "dur": 2.23, "end": 71.37, "in_match": true}, {"phase": "throwing", "start": 71.37, "dur": 0.7, "end": 72.07, "in_match": true}, {"phase": "engaging", "start": 72.07, "dur": 2.23, "end": 74.3, "in_match": true}, {"phase": "throwing", "start": 74.3, "dur": 0.03, "end": 74.33, "in_match": true}, {"phase": "ground", "start": 74.33, "dur": 0.47, "end": 74.8, "in_match": true}, {"phase": "engaging", "start": 74.8, "dur": 8.13, "end": 82.93, "in_match": true}, {"phase": "throwing", "start": 82.93, "dur": 2.37, "end": 85.3, "in_match": true}, {"phase": "ground", "start": 85.3, "dur": 0.4, "end": 85.7, "in_match": true}, {"phase": "separating", "start": 85.7, "dur": 1.33, "end": 87.03, "in_match": true}, {"phase": "approaching", "start": 87.03, "dur": 0.03, "end": 87.07, "in_match": true}, {"phase": "engaging", "start": 87.07, "dur": 0.7, "end": 87.77, "in_match": true}, {"phase": "disengaging", "start": 87.77, "dur": 0.13, "end": 87.9, "in_match": true}, {"phase": "separating", "start": 87.9, "dur": 0.03, "end": 87.93, "in_match": true}, {"phase": "approaching", "start": 87.93, "dur": 0.4, "end": 88.33, "in_match": true}, {"phase": "engaging", "start": 88.33, "dur": 1.4, "end": 89.73, "in_match": true}, {"phase": "disengaging", "start": 89.73, "dur": 0.73, "end": 90.47, "in_match": true}, {"phase": "separating", "start": 90.47, "dur": 1.17, "end": 91.63, "in_match": true}, {"phase": "positioning", "start": 91.63, "dur": 0.77, "end": 92.4, "in_match": true}, {"phase": "approaching", "start": 92.4, "dur": 1.83, "end": 94.23, "in_match": true}, {"phase": "engaging", "start": 94.23, "dur": 2.27, "end": 96.5, "in_match": true}, {"phase": "disengaging", "start": 96.5, "dur": 1.13, "end": 97.63, "in_match": true}, {"phase": "separating", "start": 97.63, "dur": 0.2, "end": 97.83, "in_match": true}, {"phase": "approaching", "start": 97.83, "dur": 0.87, "end": 98.7, "in_match": true}, {"phase": "engaging", "start": 98.7, "dur": 11.9, "end": 110.6, "in_match": true}, {"phase": "throwing", "start": 110.6, "dur": 0.27, "end": 110.87, "in_match": true}, {"phase": "engaging", "start": 110.87, "dur": 1.33, "end": 112.2, "in_match": true}, {"phase": "throwing", "start": 112.2, "dur": 2.33, "end": 114.53, "in_match": true}, {"phase": "separating", "start": 114.53, "dur": 2.57, "end": 117.1, "in_match": true}, {"phase": "approaching", "start": 117.1, "dur": 0.03, "end": 117.13, "in_match": true}, {"phase": "engaging", "start": 117.13, "dur": 1.5, "end": 118.63, "in_match": true}, {"phase": "disengaging", "start": 118.63, "dur": 0.37, "end": 119.0, "in_match": true}, {"phase": "engaging", "start": 119.0, "dur": 17.97, "end": 136.97, "in_match": true}, {"phase": "throwing", "start": 136.97, "dur": 1.83, "end": 138.8, "in_match": true}, {"phase": "ground", "start": 138.8, "dur": 1.23, "end": 140.03, "in_match": true}, {"phase": "engaging", "start": 140.03, "dur": 0.03, "end": 140.07, "in_match": true}, {"phase": "throwing", "start": 140.07, "dur": 0.37, "end": 140.43, "in_match": true}, {"phase": "separating", "start": 140.43, "dur": 2.37, "end": 142.8, "in_match": true}, {"phase": "positioning", "start": 142.8, "dur": 1.03, "end": 143.83, "in_match": true}, {"phase": "approaching", "start": 143.83, "dur": 1.8, "end": 145.63, "in_match": true}, {"phase": "engaging", "start": 145.63, "dur": 7.37, "end": 153.0, "in_match": true}, {"phase": "throwing", "start": 153.0, "dur": 1.03, "end": 154.03, "in_match": true}, {"phase": "ground", "start": 154.03, "dur": 3.17, "end": 157.2, "in_match": true}, {"phase": "separating", "start": 157.2, "dur": 2.5, "end": 159.7, "in_match": true}, {"phase": "positioning", "start": 159.7, "dur": 0.57, "end": 160.27, "in_match": true}, {"phase": "approaching", "start": 160.27, "dur": 1.37, "end": 161.63, "in_match": true}, {"phase": "engaging", "start": 161.63, "dur": 6.17, "end": 167.8, "in_match": true}, {"phase": "throwing", "start": 167.8, "dur": 0.73, "end": 168.53, "in_match": true}, {"phase": "engaging", "start": 168.53, "dur": 0.87, "end": 169.4, "in_match": true}, {"phase": "throwing", "start": 169.4, "dur": 0.13, "end": 169.53, "in_match": true}, {"phase": "engaging", "start": 169.53, "dur": 0.17, "end": 169.7, "in_match": true}, {"phase": "throwing", "start": 169.7, "dur": 0.5, "end": 170.2, "in_match": true}, {"phase": "engaging", "start": 170.2, "dur": 0.27, "end": 170.47, "in_match": true}, {"phase": "throwing", "start": 170.47, "dur": 1.53, "end": 172.0, "in_match": true}, {"phase": "engaging", "start": 172.0, "dur": 14.57, "end": 186.57, "in_match": true}, {"phase": "throwing", "start": 186.57, "dur": 1.03, "end": 187.6, "in_match": true}, {"phase": "engaging", "start": 187.6, "dur": 7.57, "end": 195.17, "in_match": true}, {"phase": "throwing", "start": 195.17, "dur": 1.17, "end": 196.33, "in_match": true}, {"phase": "ground", "start": 196.33, "dur": 9.7, "end": 206.03, "in_match": true}, {"phase": "separating", "start": 206.03, "dur": 3.9, "end": 209.93, "in_match": true}, {"phase": "positioning", "start": 209.93, "dur": 7.8, "end": 217.73, "in_match": true}, {"phase": "waiting", "start": 217.73, "dur": 2.63, "end": 220.37, "in_match": true}, {"phase": "approaching", "start": 220.37, "dur": 0.03, "end": 220.4, "in_match": true}, {"phase": "positioning", "start": 220.4, "dur": 3.7, "end": 224.1, "in_match": true}, {"phase": "approaching", "start": 224.1, "dur": 2.17, "end": 226.27, "in_match": true}, {"phase": "engaging", "start": 226.27, "dur": 28.77, "end": 255.03, "in_match": true}, {"phase": "throwing", "start": 255.03, "dur": 1.3, "end": 256.33, "in_match": true}, {"phase": "ground", "start": 256.33, "dur": 0.63, "end": 256.97, "in_match": true}, {"phase": "separating", "start": 256.97, "dur": 1.33, "end": 258.3, "in_match": true}, {"phase": "approaching", "start": 258.3, "dur": 0.03, "end": 258.33, "in_match": true}, {"phase": "engaging", "start": 258.33, "dur": 0.07, "end": 258.4, "in_match": true}, {"phase": "throwing", "start": 258.4, "dur": 0.47, "end": 258.87, "in_match": true}, {"phase": "engaging", "start": 258.87, "dur": 0.63, "end": 259.5, "in_match": true}, {"phase": "disengaging", "start": 259.5, "dur": 0.63, "end": 260.13, "in_match": true}, {"phase": "separating", "start": 260.13, "dur": 3.33, "end": 263.47, "in_match": true}, {"phase": "positioning", "start": 263.47, "dur": 2.07, "end": 265.53, "in_match": true}, {"phase": "approaching", "start": 265.53, "dur": 1.7, "end": 267.23, "in_match": true}, {"phase": "positioning", "start": 267.23, "dur": 1.0, "end": 268.23, "in_match": true}, {"phase": "approaching", "start": 268.23, "dur": 1.0, "end": 269.23, "in_match": true}, {"phase": "engaging", "start": 269.23, "dur": 3.63, "end": 272.87, "in_match": true}, {"phase": "throwing", "start": 272.87, "dur": 0.4, "end": 273.27, "in_match": true}, {"phase": "engaging", "start": 273.27, "dur": 0.8, "end": 274.07, "in_match": true}, {"phase": "throwing", "start": 274.07, "dur": 0.33, "end": 274.4, "in_match": true}, {"phase": "engaging", "start": 274.4, "dur": 11.23, "end": 285.63, "in_match": true}, {"phase": "throwing", "start": 285.63, "dur": 0.93, "end": 286.57, "in_match": true}, {"phase": "engaging", "start": 286.57, "dur": 16.23, "end": 302.8, "in_match": true}, {"phase": "throwing", "start": 302.8, "dur": 0.5, "end": 303.3, "in_match": true}, {"phase": "engaging", "start": 303.3, "dur": 4.4, "end": 307.7, "in_match": true}, {"phase": "disengaging", "start": 307.7, "dur": 1.27, "end": 308.97, "in_match": true}, {"phase": "separating", "start": 308.97, "dur": 1.63, "end": 310.6, "in_match": true}, {"phase": "positioning", "start": 310.6, "dur": 3.7, "end": 314.3, "in_match": true}, {"phase": "approaching", "start": 314.3, "dur": 1.93, "end": 316.23, "in_match": true}, {"phase": "engaging", "start": 316.23, "dur": 0.57, "end": 316.8, "in_match": true}, {"phase": "disengaging", "start": 316.8, "dur": 0.7, "end": 317.5, "in_match": true}, {"phase": "separating", "start": 317.5, "dur": 0.33, "end": 317.83, "in_match": true}, {"phase": "positioning", "start": 317.83, "dur": 0.3, "end": 318.13, "in_match": true}, {"phase": "approaching", "start": 318.13, "dur": 1.03, "end": 319.17, "in_match": true}, {"phase": "engaging", "start": 319.17, "dur": 1.87, "end": 321.03, "in_match": true}, {"phase": "throwing", "start": 321.03, "dur": 1.07, "end": 322.1, "in_match": true}, {"phase": "engaging", "start": 322.1, "dur": 0.23, "end": 322.33, "in_match": true}, {"phase": "throwing", "start": 322.33, "dur": 0.23, "end": 322.57, "in_match": true}, {"phase": "engaging", "start": 322.57, "dur": 4.87, "end": 327.43, "in_match": true}, {"phase": "throwing", "start": 327.43, "dur": 0.23, "end": 327.67, "in_match": true}, {"phase": "separating", "start": 327.67, "dur": 0.03, "end": 327.7, "in_match": true}, {"phase": "positioning", "start": 327.7, "dur": 0.17, "end": 327.87, "in_match": true}, {"phase": "approaching", "start": 327.87, "dur": 0.03, "end": 327.9, "in_match": true}, {"phase": "engaging", "start": 327.9, "dur": 1.57, "end": 329.47, "in_match": true}, {"phase": "throwing", "start": 329.47, "dur": 0.33, "end": 329.8, "in_match": true}, {"phase": "engaging", "start": 329.8, "dur": 1.3, "end": 331.1, "in_match": true}, {"phase": "throwing", "start": 331.1, "dur": 1.07, "end": 332.17, "in_match": true}, {"phase": "engaging", "start": 332.17, "dur": 0.47, "end": 332.63, "in_match": true}, {"phase": "throwing", "start": 332.63, "dur": 0.4, "end": 333.03, "in_match": true}, {"phase": "engaging", "start": 333.03, "dur": 2.07, "end": 335.1, "in_match": true}, {"phase": "disengaging", "start": 335.1, "dur": 0.7, "end": 335.8, "in_match": true}, {"phase": "separating", "start": 335.8, "dur": 0.87, "end": 336.67, "in_match": true}, {"phase": "positioning", "start": 336.67, "dur": 1.67, "end": 338.33, "in_match": true}, {"phase": "approaching", "start": 338.33, "dur": 1.33, "end": 339.67, "in_match": true}, {"phase": "engaging", "start": 339.67, "dur": 3.43, "end": 343.1, "in_match": true}, {"phase": "throwing", "start": 343.1, "dur": 0.97, "end": 344.07, "in_match": true}, {"phase": "engaging", "start": 344.07, "dur": 2.1, "end": 346.17, "in_match": true}, {"phase": "disengaging", "start": 346.17, "dur": 0.37, "end": 346.53, "in_match": true}, {"phase": "engaging", "start": 346.53, "dur": 0.8, "end": 347.33, "in_match": true}, {"phase": "disengaging", "start": 347.33, "dur": 0.97, "end": 348.3, "in_match": true}, {"phase": "separating", "start": 348.3, "dur": 0.9, "end": 349.2, "in_match": true}, {"phase": "positioning", "start": 349.2, "dur": 3.57, "end": 352.77, "in_match": true}, {"phase": "waiting", "start": 352.77, "dur": 21.03, "end": 373.8, "in_match": true}, {"phase": "approaching", "start": 373.8, "dur": 2.83, "end": 376.63, "in_match": true}, {"phase": "positioning", "start": 376.63, "dur": 3.53, "end": 380.17, "in_match": true}, {"phase": "waiting", "start": 380.17, "dur": 18.87, "end": 399.03, "in_match": true}, {"phase": "approaching", "start": 399.03, "dur": 0.03, "end": 399.07, "in_match": true}, {"phase": "end", "start": 399.07, "dur": 2.2, "end": 401.27, "in_match": false}], "techniques": [{"t": 56.53, "attempt_at": 56.53, "group": "sutemi_waza", "conf": 72, "origin": "auto", "outcome": "defendida"}, {"t": 85.3, "attempt_at": 82.93, "group": "sutemi_waza", "conf": 54, "origin": "auto", "outcome": "solo"}, {"t": 114.53, "attempt_at": 112.2, "group": "sutemi_waza", "conf": 60, "origin": "auto", "outcome": "solo"}, {"t": 138.8, "attempt_at": 136.97, "group": "sutemi_waza", "conf": 87, "origin": "auto", "outcome": "solo"}, {"t": 154.03, "attempt_at": 153.0, "group": "sutemi_waza", "conf": 95, "origin": "auto", "outcome": "solo"}, {"t": 170.47, "attempt_at": 170.47, "group": "sutemi_waza", "conf": 69, "origin": "auto", "outcome": "defendida"}, {"t": 186.57, "attempt_at": 186.57, "group": "sutemi_waza", "conf": 90, "origin": "auto", "outcome": "defendida"}, {"t": 256.33, "attempt_at": 255.03, "group": "sutemi_waza", "conf": 52, "origin": "auto", "outcome": "solo"}, {"t": 285.63, "attempt_at": 285.63, "group": "sutemi_waza", "conf": 76, "origin": "auto", "outcome": "defendida"}, {"t": 321.03, "attempt_at": 321.03, "group": "sutemi_waza", "conf": 78, "origin": "auto", "outcome": "defendida"}, {"t": 343.1, "attempt_at": 343.1, "group": "sutemi_waza", "conf": 50, "origin": "auto", "outcome": "defendida"}], "referee": [{"t": 18.63, "cat": "instructions", "event": "go_to_starting_positions", "note": "", "rel": -25.67, "phase": "start", "edge_gap": 11.13, "edge_t": 29.77, "edge_phase": "positioning", "braco_dominante": "right", "score_apex": 0.8994, "decoded_conf": 0.955}, {"t": 220.9, "cat": "match_control", "event": "mate", "note": "", "rel": 176.6, "phase": "positioning", "edge_gap": 0.5, "edge_t": 220.4, "edge_phase": "positioning", "braco_dominante": "right", "score_apex": 0.8946, "decoded_conf": 0.812}, {"t": 312.23, "cat": "warning", "event": "shido", "note": "", "rel": 267.93, "phase": "positioning", "edge_gap": 1.63, "edge_t": 310.6, "edge_phase": "positioning", "braco_dominante": "left", "score_apex": 0.8212, "decoded_conf": 0.934}, {"t": 334.1, "cat": "match_control", "event": "mate", "note": "", "rel": 289.8, "phase": "engaging", "edge_gap": 1.0, "edge_t": 335.1, "edge_phase": "disengaging", "braco_dominante": "right", "score_apex": 0.965, "decoded_conf": 0.784}, {"t": 347.47, "cat": "instructions", "event": "fix_judogi", "note": "", "rel": 303.17, "phase": "disengaging", "edge_gap": 0.13, "edge_t": 347.33, "edge_phase": "disengaging", "braco_dominante": "right", "score_apex": 0.9441, "decoded_conf": 0.971}, {"t": 351.2, "cat": "instructions", "event": "fix_judogi", "note": "", "rel": 306.9, "phase": "positioning", "edge_gap": 1.57, "edge_t": 352.77, "edge_phase": "waiting", "braco_dominante": "right", "score_apex": 0.9557, "decoded_conf": 1.0}, {"t": 371.87, "cat": "match_control", "event": "winner_declaration", "note": "", "rel": 327.57, "phase": "waiting", "edge_gap": 1.93, "edge_t": 373.8, "edge_phase": "approaching", "braco_dominante": "left", "score_apex": 0.9833, "decoded_conf": 1.0}], "attempts": [{"n": 1, "start": 56.53, "dur": 2.4, "end": 58.93, "rel": 12.23, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "sutemi_waza", "conf": 72, "tech_origin": "auto", "frames": 72, "attacker": null, "gi": {"pred": "azul", "conf": 0.6396, "source": "modelo"}}, {"n": 2, "start": 82.93, "dur": 2.37, "end": 85.3, "rel": 38.63, "outcome": "solo", "next_phase": "ground", "ground_dur": 0.4, "tech": "sutemi_waza", "conf": 54, "tech_origin": "auto", "frames": 71, "attacker": null, "gi": {"pred": "azul", "conf": 0.515, "source": "modelo"}}, {"n": 3, "start": 112.2, "dur": 2.33, "end": 114.53, "rel": 67.9, "outcome": "solo", "next_phase": "separating", "ground_dur": null, "tech": "sutemi_waza", "conf": 60, "tech_origin": "auto", "frames": 70, "attacker": null, "gi": {"pred": "azul", "conf": 0.5928, "source": "modelo"}}, {"n": 4, "start": 136.97, "dur": 1.83, "end": 138.8, "rel": 92.67, "outcome": "solo", "next_phase": "ground", "ground_dur": 1.23, "tech": "sutemi_waza", "conf": 87, "tech_origin": "auto", "frames": 55, "attacker": null, "gi": {"pred": "branco", "conf": 0.7035, "source": "modelo"}}, {"n": 5, "start": 153.0, "dur": 1.03, "end": 154.03, "rel": 108.7, "outcome": "solo", "next_phase": "ground", "ground_dur": 3.17, "tech": "sutemi_waza", "conf": 95, "tech_origin": "auto", "frames": 31, "attacker": null, "gi": {"pred": "azul", "conf": 0.5099, "source": "modelo"}}, {"n": 6, "start": 170.47, "dur": 1.53, "end": 172.0, "rel": 126.17, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "sutemi_waza", "conf": 69, "tech_origin": "auto", "frames": 46, "attacker": null, "gi": {"pred": "azul", "conf": 0.5246, "source": "modelo"}}, {"n": 7, "start": 186.57, "dur": 1.03, "end": 187.6, "rel": 142.27, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "sutemi_waza", "conf": 90, "tech_origin": "auto", "frames": 31, "attacker": null, "gi": {"pred": "branco", "conf": 0.5862, "source": "modelo"}}, {"n": 8, "start": 255.03, "dur": 1.3, "end": 256.33, "rel": 210.73, "outcome": "solo", "next_phase": "ground", "ground_dur": 0.63, "tech": "sutemi_waza", "conf": 52, "tech_origin": "auto", "frames": 39, "attacker": null, "gi": {"pred": "branco", "conf": 0.5679, "source": "modelo"}}, {"n": 9, "start": 285.63, "dur": 0.93, "end": 286.57, "rel": 241.33, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "sutemi_waza", "conf": 76, "tech_origin": "auto", "frames": 28, "attacker": null, "gi": {"pred": "azul", "conf": 0.641, "source": "modelo"}}, {"n": 10, "start": 321.03, "dur": 1.07, "end": 322.1, "rel": 276.73, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "sutemi_waza", "conf": 78, "tech_origin": "auto", "frames": 32, "attacker": null, "gi": {"pred": "branco", "conf": 0.5234, "source": "modelo"}}, {"n": 11, "start": 343.1, "dur": 0.97, "end": 344.07, "rel": 298.8, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "sutemi_waza", "conf": 50, "tech_origin": "auto", "frames": 29, "attacker": null, "gi": {"pred": "azul", "conf": 0.5701, "source": "modelo"}}], "by_phase": {"approaching": 24.28, "engaging": 181.75, "throwing": 24.65, "disengaging": 9.7, "separating": 24.36, "positioning": 31.88, "ground": 15.6, "waiting": 42.53}, "time_groups": {"active": 222.0, "neutral": 123.05, "standing": 206.4, "ground": 15.6, "ratio": 0.6258}, "pace": {"first_engage": 46.6, "first_engage_rel": 2.3, "first_att": 56.53, "first_att_rel": 12.23, "last_att": 343.1, "last_att_rel": 298.8, "window": 286.57}, "throws": {"n": 11, "solo": 5, "defendida": 6}, "outcomes": {"scores": 0, "shido": 1, "osaekomi": 0, "winner_known": true}, "gi": {"acc": 0.7102, "ran_on": 11, "confirmed": 0, "indefinido": 0, "branco": 4, "azul": 7}, "pov": {"opp": "azul", "mine_n": 4, "mine": {"sutemi_waza": {"n": 4, "solo": 2}, "tachi_waza": {"n": 0, "solo": 0}}, "mine_solo": 2, "theirs_n": 7, "theirs": {"sutemi_waza": {"n": 7, "solo": 3}, "tachi_waza": {"n": 0, "solo": 0}}, "theirs_solo": 3, "suffered": [{"t": 82.93, "rel": 38.63, "tech": "sutemi_waza", "ground": 0.4}, {"t": 112.2, "rel": 67.9, "tech": "sutemi_waza", "ground": null}, {"t": 153.0, "rel": 108.7, "tech": "sutemi_waza", "ground": 3.17}], "caused": [{"t": 136.97, "rel": 92.67, "tech": "sutemi_waza", "ground": 1.23}, {"t": 255.03, "rel": 210.73, "tech": "sutemi_waza", "ground": 0.63}], "undetermined": 0, "won": false, "scores_for": 0, "scores_against": 0, "shido_for": 0, "shido_against": 0}, "tempo": [{"lo": 0.0, "hi": 60.0, "trans": 7, "att": 1, "blue": 0.0, "white": 0.0}, {"lo": 60.0, "hi": 120.0, "trans": 39, "att": 2, "blue": 0.0, "white": 0.0}, {"lo": 120.0, "hi": 180.0, "trans": 22, "att": 3, "blue": 0.0, "white": 0.0}, {"lo": 180.0, "hi": 240.0, "trans": 11, "att": 1, "blue": 0.0, "white": 0.0}, {"lo": 240.0, "hi": 300.0, "trans": 20, "att": 2, "blue": 0.0, "white": 0.0}, {"lo": 300.0, "hi": 360.0, "trans": 40, "att": 2, "blue": 0.0, "white": 0.0}, {"lo": 360.0, "hi": 401.39, "trans": 5, "att": 0, "blue": 0.0, "white": 0.0}], "winner": {"color": "azul", "source": "informado pelo usuario (ground truth manual)", "declared_at": null}, "unresolved": {"attacker": 11, "ground_dominance_s": 15.6}, "athlete": "Shohei Ono (JPN)", "athlete_color": "branco", "opponent": "Masashi Ebinuma (JPN)", "competition": "Grand Slam Düsseldorf 2019", "ono_won": false}, "mundial_toquio_2019": {"video": "mundial toquio 2019.mp4", "match_id": "mundial toquio 2019", "video_dur": 204.62, "fps": 30.0, "frames": 6137, "match_start": 53.77, "match_end": 195.63, "match_dur": 141.87, "pre": 53.77, "post": 8.98, "n_segments": 89, "n_match_segments": 85, "segments": [{"phase": "start", "start": 0.0, "dur": 46.23, "end": 46.23, "in_match": false}, {"phase": "positioning", "start": 46.23, "dur": 7.13, "end": 53.37, "in_match": false}, {"phase": "waiting", "start": 53.37, "dur": 0.4, "end": 53.77, "in_match": false}, {"phase": "approaching", "start": 53.77, "dur": 0.03, "end": 53.8, "in_match": true}, {"phase": "positioning", "start": 53.8, "dur": 6.5, "end": 60.3, "in_match": true}, {"phase": "approaching", "start": 60.3, "dur": 1.87, "end": 62.17, "in_match": true}, {"phase": "engaging", "start": 62.17, "dur": 0.03, "end": 62.2, "in_match": true}, {"phase": "disengaging", "start": 62.2, "dur": 0.03, "end": 62.23, "in_match": true}, {"phase": "separating", "start": 62.23, "dur": 0.73, "end": 62.97, "in_match": true}, {"phase": "approaching", "start": 62.97, "dur": 0.97, "end": 63.93, "in_match": true}, {"phase": "engaging", "start": 63.93, "dur": 2.33, "end": 66.27, "in_match": true}, {"phase": "disengaging", "start": 66.27, "dur": 0.23, "end": 66.5, "in_match": true}, {"phase": "engaging", "start": 66.5, "dur": 3.1, "end": 69.6, "in_match": true}, {"phase": "disengaging", "start": 69.6, "dur": 0.6, "end": 70.2, "in_match": true}, {"phase": "separating", "start": 70.2, "dur": 0.63, "end": 70.83, "in_match": true}, {"phase": "positioning", "start": 70.83, "dur": 0.5, "end": 71.33, "in_match": true}, {"phase": "approaching", "start": 71.33, "dur": 1.03, "end": 72.37, "in_match": true}, {"phase": "engaging", "start": 72.37, "dur": 3.13, "end": 75.5, "in_match": true}, {"phase": "disengaging", "start": 75.5, "dur": 0.3, "end": 75.8, "in_match": true}, {"phase": "engaging", "start": 75.8, "dur": 12.0, "end": 87.8, "in_match": true}, {"phase": "throwing", "start": 87.8, "dur": 1.53, "end": 89.33, "in_match": true}, {"phase": "separating", "start": 89.33, "dur": 2.37, "end": 91.7, "in_match": true}, {"phase": "positioning", "start": 91.7, "dur": 3.8, "end": 95.5, "in_match": true}, {"phase": "approaching", "start": 95.5, "dur": 1.73, "end": 97.23, "in_match": true}, {"phase": "engaging", "start": 97.23, "dur": 0.3, "end": 97.53, "in_match": true}, {"phase": "disengaging", "start": 97.53, "dur": 0.73, "end": 98.27, "in_match": true}, {"phase": "separating", "start": 98.27, "dur": 0.03, "end": 98.3, "in_match": true}, {"phase": "positioning", "start": 98.3, "dur": 0.37, "end": 98.67, "in_match": true}, {"phase": "approaching", "start": 98.67, "dur": 0.83, "end": 99.5, "in_match": true}, {"phase": "engaging", "start": 99.5, "dur": 0.33, "end": 99.83, "in_match": true}, {"phase": "disengaging", "start": 99.83, "dur": 0.6, "end": 100.43, "in_match": true}, {"phase": "engaging", "start": 100.43, "dur": 0.13, "end": 100.57, "in_match": true}, {"phase": "disengaging", "start": 100.57, "dur": 0.03, "end": 100.6, "in_match": true}, {"phase": "separating", "start": 100.6, "dur": 0.17, "end": 100.77, "in_match": true}, {"phase": "approaching", "start": 100.77, "dur": 1.07, "end": 101.83, "in_match": true}, {"phase": "engaging", "start": 101.83, "dur": 1.8, "end": 103.63, "in_match": true}, {"phase": "throwing", "start": 103.63, "dur": 0.67, "end": 104.3, "in_match": true}, {"phase": "engaging", "start": 104.3, "dur": 0.4, "end": 104.7, "in_match": true}, {"phase": "throwing", "start": 104.7, "dur": 0.6, "end": 105.3, "in_match": true}, {"phase": "engaging", "start": 105.3, "dur": 0.17, "end": 105.47, "in_match": true}, {"phase": "throwing", "start": 105.47, "dur": 0.2, "end": 105.67, "in_match": true}, {"phase": "engaging", "start": 105.67, "dur": 0.97, "end": 106.63, "in_match": true}, {"phase": "throwing", "start": 106.63, "dur": 0.3, "end": 106.93, "in_match": true}, {"phase": "engaging", "start": 106.93, "dur": 0.13, "end": 107.07, "in_match": true}, {"phase": "throwing", "start": 107.07, "dur": 0.47, "end": 107.53, "in_match": true}, {"phase": "engaging", "start": 107.53, "dur": 1.77, "end": 109.3, "in_match": true}, {"phase": "throwing", "start": 109.3, "dur": 1.0, "end": 110.3, "in_match": true}, {"phase": "ground", "start": 110.3, "dur": 2.93, "end": 113.23, "in_match": true}, {"phase": "separating", "start": 113.23, "dur": 2.13, "end": 115.37, "in_match": true}, {"phase": "approaching", "start": 115.37, "dur": 0.03, "end": 115.4, "in_match": true}, {"phase": "engaging", "start": 115.4, "dur": 1.4, "end": 116.8, "in_match": true}, {"phase": "disengaging", "start": 116.8, "dur": 0.03, "end": 116.83, "in_match": true}, {"phase": "separating", "start": 116.83, "dur": 1.33, "end": 118.17, "in_match": true}, {"phase": "positioning", "start": 118.17, "dur": 3.43, "end": 121.6, "in_match": true}, {"phase": "approaching", "start": 121.6, "dur": 1.93, "end": 123.53, "in_match": true}, {"phase": "engaging", "start": 123.53, "dur": 0.77, "end": 124.3, "in_match": true}, {"phase": "disengaging", "start": 124.3, "dur": 0.87, "end": 125.17, "in_match": true}, {"phase": "engaging", "start": 125.17, "dur": 5.7, "end": 130.87, "in_match": true}, {"phase": "disengaging", "start": 130.87, "dur": 0.47, "end": 131.33, "in_match": true}, {"phase": "separating", "start": 131.33, "dur": 0.03, "end": 131.37, "in_match": true}, {"phase": "positioning", "start": 131.37, "dur": 0.5, "end": 131.87, "in_match": true}, {"phase": "approaching", "start": 131.87, "dur": 0.73, "end": 132.6, "in_match": true}, {"phase": "engaging", "start": 132.6, "dur": 6.37, "end": 138.97, "in_match": true}, {"phase": "disengaging", "start": 138.97, "dur": 0.4, "end": 139.37, "in_match": true}, {"phase": "separating", "start": 139.37, "dur": 0.27, "end": 139.63, "in_match": true}, {"phase": "approaching", "start": 139.63, "dur": 0.93, "end": 140.57, "in_match": true}, {"phase": "engaging", "start": 140.57, "dur": 9.93, "end": 150.5, "in_match": true}, {"phase": "throwing", "start": 150.5, "dur": 2.87, "end": 153.37, "in_match": true}, {"phase": "separating", "start": 153.37, "dur": 1.47, "end": 154.83, "in_match": true}, {"phase": "positioning", "start": 154.83, "dur": 2.27, "end": 157.1, "in_match": true}, {"phase": "waiting", "start": 157.1, "dur": 0.3, "end": 157.4, "in_match": true}, {"phase": "approaching", "start": 157.4, "dur": 0.03, "end": 157.43, "in_match": true}, {"phase": "positioning", "start": 157.43, "dur": 7.43, "end": 164.87, "in_match": true}, {"phase": "waiting", "start": 164.87, "dur": 3.83, "end": 168.7, "in_match": true}, {"phase": "approaching", "start": 168.7, "dur": 0.03, "end": 168.73, "in_match": true}, {"phase": "positioning", "start": 168.73, "dur": 2.0, "end": 170.73, "in_match": true}, {"phase": "waiting", "start": 170.73, "dur": 12.93, "end": 183.67, "in_match": true}, {"phase": "approaching", "start": 183.67, "dur": 0.03, "end": 183.7, "in_match": true}, {"phase": "positioning", "start": 183.7, "dur": 0.57, "end": 184.27, "in_match": true}, {"phase": "approaching", "start": 184.27, "dur": 2.67, "end": 186.93, "in_match": true}, {"phase": "engaging", "start": 186.93, "dur": 0.4, "end": 187.33, "in_match": true}, {"phase": "disengaging", "start": 187.33, "dur": 0.2, "end": 187.53, "in_match": true}, {"phase": "separating", "start": 187.53, "dur": 1.0, "end": 188.53, "in_match": true}, {"phase": "positioning", "start": 188.53, "dur": 1.33, "end": 189.87, "in_match": true}, {"phase": "waiting", "start": 189.87, "dur": 1.43, "end": 191.3, "in_match": true}, {"phase": "approaching", "start": 191.3, "dur": 0.03, "end": 191.33, "in_match": true}, {"phase": "positioning", "start": 191.33, "dur": 4.27, "end": 195.6, "in_match": true}, {"phase": "approaching", "start": 195.6, "dur": 0.03, "end": 195.63, "in_match": true}, {"phase": "end", "start": 195.63, "dur": 8.9, "end": 204.53, "in_match": false}], "techniques": [{"t": 89.33, "attempt_at": 87.8, "group": "sutemi_waza", "conf": 63, "origin": "auto", "outcome": "solo"}, {"t": 103.63, "attempt_at": 103.63, "group": "sutemi_waza", "conf": 73, "origin": "auto", "outcome": "defendida"}, {"t": 153.37, "attempt_at": 150.5, "group": "sutemi_waza", "conf": 63, "origin": "auto", "outcome": "solo"}], "referee": [{"t": 44.57, "cat": "instructions", "event": "go_to_starting_positions", "note": "", "rel": -9.2, "phase": "start", "edge_gap": 1.67, "edge_t": 46.23, "edge_phase": "positioning", "braco_dominante": "left", "score_apex": 0.793, "decoded_conf": 0.66}, {"t": 92.77, "cat": "sinalizacao", "event": "sinalizacao", "note": "", "rel": 39.0, "phase": "positioning", "edge_gap": 1.07, "edge_t": 91.7, "edge_phase": "positioning", "braco_dominante": "left", "score_apex": 0.9261, "decoded_conf": null}, {"t": 116.73, "cat": "warning", "event": "shido", "note": "", "rel": 62.97, "phase": "engaging", "edge_gap": 0.07, "edge_t": 116.8, "edge_phase": "disengaging", "braco_dominante": "left", "score_apex": 0.8921, "decoded_conf": 0.95}, {"t": 129.67, "cat": "sinalizacao", "event": "sinalizacao", "note": "", "rel": 75.9, "phase": "engaging", "edge_gap": 1.2, "edge_t": 130.87, "edge_phase": "disengaging", "braco_dominante": "right", "score_apex": 0.7846, "decoded_conf": null}, {"t": 154.0, "cat": "score", "event": "ippon", "note": "", "rel": 100.23, "phase": "separating", "edge_gap": 0.63, "edge_t": 153.37, "edge_phase": "separating", "braco_dominante": "left", "score_apex": 0.8697, "decoded_conf": 0.974}, {"t": 182.87, "cat": "match_control", "event": "winner_declaration", "note": "", "rel": 129.1, "phase": "waiting", "edge_gap": 0.8, "edge_t": 183.67, "edge_phase": "approaching", "braco_dominante": "left", "score_apex": 0.9451, "decoded_conf": 0.999}], "attempts": [{"n": 1, "start": 87.8, "dur": 1.53, "end": 89.33, "rel": 34.03, "outcome": "solo", "next_phase": "separating", "ground_dur": null, "tech": "sutemi_waza", "conf": 63, "tech_origin": "auto", "frames": 46, "attacker": null, "gi": {"pred": "branco", "conf": 0.666, "source": "modelo"}}, {"n": 2, "start": 103.63, "dur": 0.67, "end": 104.3, "rel": 49.87, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "sutemi_waza", "conf": 73, "tech_origin": "auto", "frames": 20, "attacker": null, "gi": {"pred": "azul", "conf": 0.5385, "source": "modelo"}}, {"n": 3, "start": 150.5, "dur": 2.87, "end": 153.37, "rel": 96.73, "outcome": "solo", "next_phase": "separating", "ground_dur": null, "tech": "sutemi_waza", "conf": 63, "tech_origin": "auto", "frames": 86, "attacker": null, "gi": {"pred": "azul", "conf": 0.5504, "source": "modelo"}}], "by_phase": {"approaching": 13.97, "positioning": 32.97, "engaging": 51.16, "disengaging": 4.49, "separating": 10.16, "throwing": 7.64, "ground": 2.93, "waiting": 18.49}, "time_groups": {"active": 61.73, "neutral": 75.59, "standing": 58.8, "ground": 2.93, "ratio": 0.4351}, "pace": {"first_engage": 62.17, "first_engage_rel": 8.4, "first_att": 87.8, "first_att_rel": 34.03, "last_att": 150.5, "last_att_rel": 96.73, "window": 62.7}, "throws": {"n": 3, "solo": 2, "defendida": 1}, "outcomes": {"scores": 1, "shido": 1, "osaekomi": 0, "winner_known": true}, "gi": {"acc": 0.7102, "ran_on": 3, "confirmed": 0, "indefinido": 0, "branco": 1, "azul": 2}, "pov": {"opp": "branco", "mine_n": 2, "mine": {"sutemi_waza": {"n": 2, "solo": 1}, "tachi_waza": {"n": 0, "solo": 0}}, "mine_solo": 1, "theirs_n": 1, "theirs": {"sutemi_waza": {"n": 1, "solo": 1}, "tachi_waza": {"n": 0, "solo": 0}}, "theirs_solo": 1, "suffered": [{"t": 87.8, "rel": 34.03, "tech": "sutemi_waza", "ground": null}], "caused": [{"t": 150.5, "rel": 96.73, "tech": "sutemi_waza", "ground": null}], "undetermined": 0, "won": true, "scores_for": 0, "scores_against": 0, "shido_for": 0, "shido_against": 0}, "tempo": [{"lo": 0.0, "hi": 60.0, "trans": 5, "att": 0, "blue": 0.0, "white": 0.0}, {"lo": 60.0, "hi": 120.0, "trans": 49, "att": 2, "blue": 0.0, "white": 0.0}, {"lo": 120.0, "hi": 180.0, "trans": 23, "att": 1, "blue": 0.0, "white": 0.0}, {"lo": 180.0, "hi": 204.62, "trans": 12, "att": 0, "blue": 0.0, "white": 0.0}], "winner": {"color": "azul", "source": "informado pelo usuario (ground truth manual)", "declared_at": null}, "unresolved": {"attacker": 3, "ground_dominance_s": 2.93}, "athlete": "Shohei Ono (JPN)", "athlete_color": "azul", "opponent": "Rustam Orujov (AZE)", "competition": "Mundial Tóquio 2019", "ono_won": true}, "slam_osaka_2018": {"video": "slam osaka 2018.mp4", "match_id": "slam osaka 2018", "video_dur": 432.36, "fps": 30.0, "frames": 12969, "match_start": 59.3, "match_end": 427.17, "match_dur": 367.87, "pre": 59.3, "post": 5.19, "n_segments": 158, "n_match_segments": 155, "segments": [{"phase": "start", "start": 0.0, "dur": 45.57, "end": 45.57, "in_match": false}, {"phase": "positioning", "start": 45.57, "dur": 13.73, "end": 59.3, "in_match": false}, {"phase": "approaching", "start": 59.3, "dur": 2.17, "end": 61.47, "in_match": true}, {"phase": "engaging", "start": 61.47, "dur": 0.03, "end": 61.5, "in_match": true}, {"phase": "disengaging", "start": 61.5, "dur": 0.3, "end": 61.8, "in_match": true}, {"phase": "separating", "start": 61.8, "dur": 0.1, "end": 61.9, "in_match": true}, {"phase": "positioning", "start": 61.9, "dur": 0.47, "end": 62.37, "in_match": true}, {"phase": "approaching", "start": 62.37, "dur": 0.83, "end": 63.2, "in_match": true}, {"phase": "engaging", "start": 63.2, "dur": 0.5, "end": 63.7, "in_match": true}, {"phase": "throwing", "start": 63.7, "dur": 0.37, "end": 64.07, "in_match": true}, {"phase": "engaging", "start": 64.07, "dur": 6.33, "end": 70.4, "in_match": true}, {"phase": "throwing", "start": 70.4, "dur": 0.37, "end": 70.77, "in_match": true}, {"phase": "engaging", "start": 70.77, "dur": 3.87, "end": 74.63, "in_match": true}, {"phase": "throwing", "start": 74.63, "dur": 0.2, "end": 74.83, "in_match": true}, {"phase": "separating", "start": 74.83, "dur": 3.13, "end": 77.97, "in_match": true}, {"phase": "positioning", "start": 77.97, "dur": 2.17, "end": 80.13, "in_match": true}, {"phase": "approaching", "start": 80.13, "dur": 2.8, "end": 82.93, "in_match": true}, {"phase": "engaging", "start": 82.93, "dur": 9.07, "end": 92.0, "in_match": true}, {"phase": "throwing", "start": 92.0, "dur": 0.23, "end": 92.23, "in_match": true}, {"phase": "engaging", "start": 92.23, "dur": 27.43, "end": 119.67, "in_match": true}, {"phase": "throwing", "start": 119.67, "dur": 1.1, "end": 120.77, "in_match": true}, {"phase": "ground", "start": 120.77, "dur": 2.7, "end": 123.47, "in_match": true}, {"phase": "separating", "start": 123.47, "dur": 1.73, "end": 125.2, "in_match": true}, {"phase": "approaching", "start": 125.2, "dur": 0.03, "end": 125.23, "in_match": true}, {"phase": "engaging", "start": 125.23, "dur": 0.03, "end": 125.27, "in_match": true}, {"phase": "disengaging", "start": 125.27, "dur": 0.67, "end": 125.93, "in_match": true}, {"phase": "separating", "start": 125.93, "dur": 0.4, "end": 126.33, "in_match": true}, {"phase": "positioning", "start": 126.33, "dur": 2.57, "end": 128.9, "in_match": true}, {"phase": "approaching", "start": 128.9, "dur": 2.23, "end": 131.13, "in_match": true}, {"phase": "engaging", "start": 131.13, "dur": 1.77, "end": 132.9, "in_match": true}, {"phase": "disengaging", "start": 132.9, "dur": 0.03, "end": 132.93, "in_match": true}, {"phase": "separating", "start": 132.93, "dur": 0.03, "end": 132.97, "in_match": true}, {"phase": "approaching", "start": 132.97, "dur": 1.1, "end": 134.07, "in_match": true}, {"phase": "engaging", "start": 134.07, "dur": 10.43, "end": 144.5, "in_match": true}, {"phase": "throwing", "start": 144.5, "dur": 0.2, "end": 144.7, "in_match": true}, {"phase": "engaging", "start": 144.7, "dur": 0.37, "end": 145.07, "in_match": true}, {"phase": "throwing", "start": 145.07, "dur": 0.23, "end": 145.3, "in_match": true}, {"phase": "engaging", "start": 145.3, "dur": 3.07, "end": 148.37, "in_match": true}, {"phase": "throwing", "start": 148.37, "dur": 1.67, "end": 150.03, "in_match": true}, {"phase": "engaging", "start": 150.03, "dur": 6.03, "end": 156.07, "in_match": true}, {"phase": "disengaging", "start": 156.07, "dur": 0.37, "end": 156.43, "in_match": true}, {"phase": "separating", "start": 156.43, "dur": 3.0, "end": 159.43, "in_match": true}, {"phase": "positioning", "start": 159.43, "dur": 4.37, "end": 163.8, "in_match": true}, {"phase": "approaching", "start": 163.8, "dur": 0.93, "end": 164.73, "in_match": true}, {"phase": "positioning", "start": 164.73, "dur": 1.5, "end": 166.23, "in_match": true}, {"phase": "approaching", "start": 166.23, "dur": 1.47, "end": 167.7, "in_match": true}, {"phase": "engaging", "start": 167.7, "dur": 22.73, "end": 190.43, "in_match": true}, {"phase": "throwing", "start": 190.43, "dur": 2.7, "end": 193.13, "in_match": true}, {"phase": "ground", "start": 193.13, "dur": 1.43, "end": 194.57, "in_match": true}, {"phase": "separating", "start": 194.57, "dur": 1.87, "end": 196.43, "in_match": true}, {"phase": "positioning", "start": 196.43, "dur": 8.07, "end": 204.5, "in_match": true}, {"phase": "approaching", "start": 204.5, "dur": 1.77, "end": 206.27, "in_match": true}, {"phase": "positioning", "start": 206.27, "dur": 0.7, "end": 206.97, "in_match": true}, {"phase": "approaching", "start": 206.97, "dur": 1.9, "end": 208.87, "in_match": true}, {"phase": "engaging", "start": 208.87, "dur": 4.73, "end": 213.6, "in_match": true}, {"phase": "throwing", "start": 213.6, "dur": 0.6, "end": 214.2, "in_match": true}, {"phase": "engaging", "start": 214.2, "dur": 4.93, "end": 219.13, "in_match": true}, {"phase": "throwing", "start": 219.13, "dur": 1.03, "end": 220.17, "in_match": true}, {"phase": "ground", "start": 220.17, "dur": 3.77, "end": 223.93, "in_match": true}, {"phase": "separating", "start": 223.93, "dur": 1.2, "end": 225.13, "in_match": true}, {"phase": "approaching", "start": 225.13, "dur": 0.03, "end": 225.17, "in_match": true}, {"phase": "engaging", "start": 225.17, "dur": 0.37, "end": 225.53, "in_match": true}, {"phase": "disengaging", "start": 225.53, "dur": 0.63, "end": 226.17, "in_match": true}, {"phase": "separating", "start": 226.17, "dur": 0.47, "end": 226.63, "in_match": true}, {"phase": "positioning", "start": 226.63, "dur": 2.73, "end": 229.37, "in_match": true}, {"phase": "approaching", "start": 229.37, "dur": 2.47, "end": 231.83, "in_match": true}, {"phase": "engaging", "start": 231.83, "dur": 14.47, "end": 246.3, "in_match": true}, {"phase": "throwing", "start": 246.3, "dur": 1.03, "end": 247.33, "in_match": true}, {"phase": "ground", "start": 247.33, "dur": 0.97, "end": 248.3, "in_match": true}, {"phase": "separating", "start": 248.3, "dur": 0.3, "end": 248.6, "in_match": true}, {"phase": "approaching", "start": 248.6, "dur": 0.03, "end": 248.63, "in_match": true}, {"phase": "engaging", "start": 248.63, "dur": 17.37, "end": 266.0, "in_match": true}, {"phase": "disengaging", "start": 266.0, "dur": 0.63, "end": 266.63, "in_match": true}, {"phase": "separating", "start": 266.63, "dur": 2.1, "end": 268.73, "in_match": true}, {"phase": "positioning", "start": 268.73, "dur": 2.77, "end": 271.5, "in_match": true}, {"phase": "waiting", "start": 271.5, "dur": 1.13, "end": 272.63, "in_match": true}, {"phase": "approaching", "start": 272.63, "dur": 0.03, "end": 272.67, "in_match": true}, {"phase": "positioning", "start": 272.67, "dur": 1.9, "end": 274.57, "in_match": true}, {"phase": "approaching", "start": 274.57, "dur": 2.3, "end": 276.87, "in_match": true}, {"phase": "engaging", "start": 276.87, "dur": 7.87, "end": 284.73, "in_match": true}, {"phase": "throwing", "start": 284.73, "dur": 0.37, "end": 285.1, "in_match": true}, {"phase": "engaging", "start": 285.1, "dur": 1.03, "end": 286.13, "in_match": true}, {"phase": "throwing", "start": 286.13, "dur": 1.13, "end": 287.27, "in_match": true}, {"phase": "engaging", "start": 287.27, "dur": 0.83, "end": 288.1, "in_match": true}, {"phase": "throwing", "start": 288.1, "dur": 0.87, "end": 288.97, "in_match": true}, {"phase": "ground", "start": 288.97, "dur": 0.33, "end": 289.3, "in_match": true}, {"phase": "engaging", "start": 289.3, "dur": 0.43, "end": 289.73, "in_match": true}, {"phase": "throwing", "start": 289.73, "dur": 1.43, "end": 291.17, "in_match": true}, {"phase": "engaging", "start": 291.17, "dur": 1.0, "end": 292.17, "in_match": true}, {"phase": "throwing", "start": 292.17, "dur": 1.9, "end": 294.07, "in_match": true}, {"phase": "ground", "start": 294.07, "dur": 1.77, "end": 295.83, "in_match": true}, {"phase": "engaging", "start": 295.83, "dur": 0.03, "end": 295.87, "in_match": true}, {"phase": "throwing", "start": 295.87, "dur": 2.2, "end": 298.07, "in_match": true}, {"phase": "separating", "start": 298.07, "dur": 3.17, "end": 301.23, "in_match": true}, {"phase": "approaching", "start": 301.23, "dur": 0.03, "end": 301.27, "in_match": true}, {"phase": "engaging", "start": 301.27, "dur": 2.33, "end": 303.6, "in_match": true}, {"phase": "disengaging", "start": 303.6, "dur": 0.67, "end": 304.27, "in_match": true}, {"phase": "separating", "start": 304.27, "dur": 0.03, "end": 304.3, "in_match": true}, {"phase": "positioning", "start": 304.3, "dur": 1.43, "end": 305.73, "in_match": true}, {"phase": "approaching", "start": 305.73, "dur": 0.73, "end": 306.47, "in_match": true}, {"phase": "engaging", "start": 306.47, "dur": 0.03, "end": 306.5, "in_match": true}, {"phase": "disengaging", "start": 306.5, "dur": 0.03, "end": 306.53, "in_match": true}, {"phase": "separating", "start": 306.53, "dur": 0.6, "end": 307.13, "in_match": true}, {"phase": "approaching", "start": 307.13, "dur": 1.13, "end": 308.27, "in_match": true}, {"phase": "engaging", "start": 308.27, "dur": 5.07, "end": 313.33, "in_match": true}, {"phase": "throwing", "start": 313.33, "dur": 0.6, "end": 313.93, "in_match": true}, {"phase": "engaging", "start": 313.93, "dur": 12.33, "end": 326.27, "in_match": true}, {"phase": "throwing", "start": 326.27, "dur": 0.7, "end": 326.97, "in_match": true}, {"phase": "engaging", "start": 326.97, "dur": 3.47, "end": 330.43, "in_match": true}, {"phase": "throwing", "start": 330.43, "dur": 2.57, "end": 333.0, "in_match": true}, {"phase": "engaging", "start": 333.0, "dur": 0.67, "end": 333.67, "in_match": true}, {"phase": "throwing", "start": 333.67, "dur": 2.2, "end": 335.87, "in_match": true}, {"phase": "ground", "start": 335.87, "dur": 5.23, "end": 341.1, "in_match": true}, {"phase": "engaging", "start": 341.1, "dur": 0.03, "end": 341.13, "in_match": true}, {"phase": "throwing", "start": 341.13, "dur": 1.93, "end": 343.07, "in_match": true}, {"phase": "ground", "start": 343.07, "dur": 1.83, "end": 344.9, "in_match": true}, {"phase": "engaging", "start": 344.9, "dur": 0.03, "end": 344.93, "in_match": true}, {"phase": "throwing", "start": 344.93, "dur": 1.9, "end": 346.83, "in_match": true}, {"phase": "ground", "start": 346.83, "dur": 0.43, "end": 347.27, "in_match": true}, {"phase": "engaging", "start": 347.27, "dur": 0.03, "end": 347.3, "in_match": true}, {"phase": "throwing", "start": 347.3, "dur": 0.5, "end": 347.8, "in_match": true}, {"phase": "ground", "start": 347.8, "dur": 0.53, "end": 348.33, "in_match": true}, {"phase": "engaging", "start": 348.33, "dur": 0.03, "end": 348.37, "in_match": true}, {"phase": "throwing", "start": 348.37, "dur": 0.97, "end": 349.33, "in_match": true}, {"phase": "separating", "start": 349.33, "dur": 2.33, "end": 351.67, "in_match": true}, {"phase": "positioning", "start": 351.67, "dur": 3.6, "end": 355.27, "in_match": true}, {"phase": "approaching", "start": 355.27, "dur": 2.33, "end": 357.6, "in_match": true}, {"phase": "engaging", "start": 357.6, "dur": 2.67, "end": 360.27, "in_match": true}, {"phase": "throwing", "start": 360.27, "dur": 0.37, "end": 360.63, "in_match": true}, {"phase": "engaging", "start": 360.63, "dur": 1.67, "end": 362.3, "in_match": true}, {"phase": "throwing", "start": 362.3, "dur": 0.67, "end": 362.97, "in_match": true}, {"phase": "ground", "start": 362.97, "dur": 0.4, "end": 363.37, "in_match": true}, {"phase": "engaging", "start": 363.37, "dur": 0.03, "end": 363.4, "in_match": true}, {"phase": "throwing", "start": 363.4, "dur": 0.5, "end": 363.9, "in_match": true}, {"phase": "ground", "start": 363.9, "dur": 2.93, "end": 366.83, "in_match": true}, {"phase": "separating", "start": 366.83, "dur": 1.23, "end": 368.07, "in_match": true}, {"phase": "positioning", "start": 368.07, "dur": 3.2, "end": 371.27, "in_match": true}, {"phase": "approaching", "start": 371.27, "dur": 1.7, "end": 372.97, "in_match": true}, {"phase": "engaging", "start": 372.97, "dur": 1.53, "end": 374.5, "in_match": true}, {"phase": "disengaging", "start": 374.5, "dur": 0.87, "end": 375.37, "in_match": true}, {"phase": "separating", "start": 375.37, "dur": 0.13, "end": 375.5, "in_match": true}, {"phase": "approaching", "start": 375.5, "dur": 0.7, "end": 376.2, "in_match": true}, {"phase": "positioning", "start": 376.2, "dur": 9.47, "end": 385.67, "in_match": true}, {"phase": "waiting", "start": 385.67, "dur": 3.57, "end": 389.23, "in_match": true}, {"phase": "approaching", "start": 389.23, "dur": 0.03, "end": 389.27, "in_match": true}, {"phase": "positioning", "start": 389.27, "dur": 0.9, "end": 390.17, "in_match": true}, {"phase": "waiting", "start": 390.17, "dur": 2.07, "end": 392.23, "in_match": true}, {"phase": "approaching", "start": 392.23, "dur": 0.03, "end": 392.27, "in_match": true}, {"phase": "positioning", "start": 392.27, "dur": 1.0, "end": 393.27, "in_match": true}, {"phase": "waiting", "start": 393.27, "dur": 10.7, "end": 403.97, "in_match": true}, {"phase": "approaching", "start": 403.97, "dur": 2.73, "end": 406.7, "in_match": true}, {"phase": "engaging", "start": 406.7, "dur": 0.03, "end": 406.73, "in_match": true}, {"phase": "disengaging", "start": 406.73, "dur": 0.03, "end": 406.77, "in_match": true}, {"phase": "separating", "start": 406.77, "dur": 0.57, "end": 407.33, "in_match": true}, {"phase": "positioning", "start": 407.33, "dur": 1.8, "end": 409.13, "in_match": true}, {"phase": "waiting", "start": 409.13, "dur": 18.0, "end": 427.13, "in_match": true}, {"phase": "approaching", "start": 427.13, "dur": 0.03, "end": 427.17, "in_match": true}, {"phase": "end", "start": 427.17, "dur": 5.1, "end": 432.27, "in_match": false}], "techniques": [{"t": 120.77, "attempt_at": 119.67, "group": "tachi_waza", "conf": 54, "origin": "auto", "outcome": "solo"}, {"t": 148.37, "attempt_at": 148.37, "group": "tachi_waza", "conf": 70, "origin": "auto", "outcome": "defendida"}, {"t": 193.13, "attempt_at": 190.43, "group": "sutemi_waza", "conf": 69, "origin": "auto", "outcome": "solo"}, {"t": 213.6, "attempt_at": 213.6, "group": "tachi_waza", "conf": 71, "origin": "auto", "outcome": "defendida"}, {"t": 247.33, "attempt_at": 246.3, "group": "sutemi_waza", "conf": 91, "origin": "auto", "outcome": "solo"}, {"t": 286.13, "attempt_at": 286.13, "group": "sutemi_waza", "conf": 60, "origin": "auto", "outcome": "defendida"}, {"t": 313.33, "attempt_at": 313.33, "group": "sutemi_waza", "conf": 83, "origin": "auto", "outcome": "defendida"}, {"t": 330.43, "attempt_at": 330.43, "group": "tachi_waza", "conf": 63, "origin": "auto", "outcome": "defendida"}, {"t": 349.33, "attempt_at": 348.37, "group": "sutemi_waza", "conf": 86, "origin": "auto", "outcome": "solo"}], "referee": [{"t": 35.8, "cat": "instructions", "event": "go_to_starting_positions", "note": "", "rel": -23.5, "phase": "start", "edge_gap": 9.77, "edge_t": 45.57, "edge_phase": "positioning", "braco_dominante": "left", "score_apex": 0.8975, "decoded_conf": 0.998}, {"t": 52.07, "cat": "instructions", "event": "go_to_starting_positions", "note": "", "rel": -7.23, "phase": "positioning", "edge_gap": 6.5, "edge_t": 45.57, "edge_phase": "positioning", "braco_dominante": "right", "score_apex": 0.7791, "decoded_conf": 0.952}, {"t": 76.53, "cat": "sinalizacao", "event": "sinalizacao", "note": "", "rel": 17.23, "phase": "separating", "edge_gap": 1.43, "edge_t": 77.97, "edge_phase": "positioning", "braco_dominante": "right", "score_apex": 0.7453, "decoded_conf": null}, {"t": 123.4, "cat": "match_control", "event": "mate", "note": "", "rel": 64.1, "phase": "ground", "edge_gap": 0.07, "edge_t": 123.47, "edge_phase": "separating", "braco_dominante": "right", "score_apex": 0.9104, "decoded_conf": 0.998}, {"t": 196.47, "cat": "match_control", "event": "mate", "note": "", "rel": 137.17, "phase": "positioning", "edge_gap": 0.03, "edge_t": 196.43, "edge_phase": "positioning", "braco_dominante": "right", "score_apex": 0.9071, "decoded_conf": 0.991}, {"t": 223.33, "cat": "match_control", "event": "mate", "note": "", "rel": 164.03, "phase": "ground", "edge_gap": 0.6, "edge_t": 223.93, "edge_phase": "separating", "braco_dominante": "right", "score_apex": 0.9598, "decoded_conf": 0.943}, {"t": 270.63, "cat": "instructions", "event": "fix_judogi", "note": "", "rel": 211.33, "phase": "positioning", "edge_gap": 0.87, "edge_t": 271.5, "edge_phase": "waiting", "braco_dominante": "right", "score_apex": 0.9196, "decoded_conf": 0.994}, {"t": 340.33, "cat": "sinalizacao", "event": "sinalizacao", "note": "", "rel": 281.03, "phase": "ground", "edge_gap": 0.77, "edge_t": 341.1, "edge_phase": "engaging", "braco_dominante": "right", "score_apex": 0.7503, "decoded_conf": null}, {"t": 344.77, "cat": "match_control", "event": "mate", "note": "", "rel": 285.47, "phase": "ground", "edge_gap": 0.13, "edge_t": 344.9, "edge_phase": "engaging", "braco_dominante": "right", "score_apex": 0.9603, "decoded_conf": 1.0}, {"t": 367.97, "cat": "match_control", "event": "mate", "note": "", "rel": 308.67, "phase": "separating", "edge_gap": 0.1, "edge_t": 368.07, "edge_phase": "positioning", "braco_dominante": "right", "score_apex": 0.8901, "decoded_conf": 1.0}, {"t": 401.0, "cat": "match_control", "event": "winner_declaration", "note": "", "rel": 341.7, "phase": "waiting", "edge_gap": 2.97, "edge_t": 403.97, "edge_phase": "approaching", "braco_dominante": "left", "score_apex": 0.9531, "decoded_conf": 1.0}], "attempts": [{"n": 1, "start": 119.67, "dur": 1.1, "end": 120.77, "rel": 60.37, "outcome": "solo", "next_phase": "ground", "ground_dur": 2.7, "tech": "tachi_waza", "conf": 54, "tech_origin": "auto", "frames": 33, "attacker": null, "gi": {"pred": "azul", "conf": 0.7924, "source": "modelo"}}, {"n": 2, "start": 148.37, "dur": 1.67, "end": 150.03, "rel": 89.07, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "tachi_waza", "conf": 70, "tech_origin": "auto", "frames": 50, "attacker": null, "gi": {"pred": "branco", "conf": 0.6527, "source": "modelo"}}, {"n": 3, "start": 190.43, "dur": 2.7, "end": 193.13, "rel": 131.13, "outcome": "solo", "next_phase": "ground", "ground_dur": 1.43, "tech": "sutemi_waza", "conf": 69, "tech_origin": "auto", "frames": 81, "attacker": null, "gi": {"pred": "azul", "conf": 0.7779, "source": "modelo"}}, {"n": 4, "start": 213.6, "dur": 0.6, "end": 214.2, "rel": 154.3, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "tachi_waza", "conf": 71, "tech_origin": "auto", "frames": 18, "attacker": null, "gi": {"pred": "branco", "conf": 0.6716, "source": "modelo"}}, {"n": 5, "start": 246.3, "dur": 1.03, "end": 247.33, "rel": 187.0, "outcome": "solo", "next_phase": "ground", "ground_dur": 0.97, "tech": "sutemi_waza", "conf": 91, "tech_origin": "auto", "frames": 31, "attacker": null, "gi": {"pred": "azul", "conf": 0.7203, "source": "modelo"}}, {"n": 6, "start": 286.13, "dur": 1.13, "end": 287.27, "rel": 226.83, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "sutemi_waza", "conf": 60, "tech_origin": "auto", "frames": 34, "attacker": null, "gi": {"pred": "azul", "conf": 0.5042, "source": "modelo"}}, {"n": 7, "start": 313.33, "dur": 0.6, "end": 313.93, "rel": 254.03, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "sutemi_waza", "conf": 83, "tech_origin": "auto", "frames": 18, "attacker": null, "gi": {"pred": "branco", "conf": 0.5946, "source": "modelo"}}, {"n": 8, "start": 330.43, "dur": 2.57, "end": 333.0, "rel": 271.13, "outcome": "defendida", "next_phase": "engaging", "ground_dur": null, "tech": "tachi_waza", "conf": 63, "tech_origin": "auto", "frames": 77, "attacker": null, "gi": {"pred": "branco", "conf": 0.5317, "source": "modelo"}}, {"n": 9, "start": 348.37, "dur": 0.97, "end": 349.33, "rel": 289.07, "outcome": "solo", "next_phase": "separating", "ground_dur": null, "tech": "sutemi_waza", "conf": 86, "tech_origin": "auto", "frames": 29, "attacker": null, "gi": {"pred": "azul", "conf": 0.6497, "source": "modelo"}}], "by_phase": {"approaching": 29.53, "engaging": 174.67, "disengaging": 4.23, "separating": 22.39, "positioning": 48.65, "throwing": 30.54, "ground": 22.32, "waiting": 35.47}, "time_groups": {"active": 227.53, "neutral": 136.04, "standing": 205.21, "ground": 22.32, "ratio": 0.6185}, "pace": {"first_engage": 61.47, "first_engage_rel": 2.17, "first_att": 119.67, "first_att_rel": 60.37, "last_att": 348.37, "last_att_rel": 289.07, "window": 228.7}, "throws": {"n": 9, "solo": 4, "defendida": 5}, "outcomes": {"scores": 0, "shido": 0, "osaekomi": 0, "winner_known": true}, "gi": {"acc": 0.7102, "ran_on": 9, "confirmed": 0, "indefinido": 0, "branco": 4, "azul": 5}, "pov": {"opp": "branco", "mine_n": 5, "mine": {"sutemi_waza": {"n": 4, "solo": 3}, "tachi_waza": {"n": 1, "solo": 1}}, "mine_solo": 4, "theirs_n": 4, "theirs": {"sutemi_waza": {"n": 1, "solo": 0}, "tachi_waza": {"n": 3, "solo": 0}}, "theirs_solo": 0, "suffered": [], "caused": [{"t": 119.67, "rel": 60.37, "tech": "tachi_waza", "ground": 2.7}, {"t": 190.43, "rel": 131.13, "tech": "sutemi_waza", "ground": 1.43}, {"t": 246.3, "rel": 187.0, "tech": "sutemi_waza", "ground": 0.97}, {"t": 348.37, "rel": 289.07, "tech": "sutemi_waza", "ground": null}], "undetermined": 0, "won": true, "scores_for": 0, "scores_against": 0, "shido_for": 0, "shido_against": 0}, "tempo": [{"lo": 0.0, "hi": 60.0, "trans": 3, "att": 0, "blue": 0.0, "white": 0.0}, {"lo": 60.0, "hi": 120.0, "trans": 18, "att": 1, "blue": 0.0, "white": 0.0}, {"lo": 120.0, "hi": 180.0, "trans": 26, "att": 1, "blue": 0.0, "white": 0.0}, {"lo": 180.0, "hi": 240.0, "trans": 20, "att": 2, "blue": 0.0, "white": 0.0}, {"lo": 240.0, "hi": 300.0, "trans": 27, "att": 2, "blue": 0.0, "white": 0.0}, {"lo": 300.0, "hi": 360.0, "trans": 34, "att": 3, "blue": 0.0, "white": 0.0}, {"lo": 360.0, "hi": 420.0, "trans": 28, "att": 0, "blue": 0.0, "white": 0.0}, {"lo": 420.0, "hi": 432.36, "trans": 2, "att": 0, "blue": 0.0, "white": 0.0}], "winner": {"color": "azul", "source": "informado pelo usuario (ground truth manual)", "declared_at": null}, "unresolved": {"attacker": 9, "ground_dominance_s": 22.32}, "athlete": "Shohei Ono (JPN)", "athlete_color": "azul", "opponent": "Masashi Ebinuma (JPN)", "competition": "Grand Slam Osaka 2018", "ono_won": true}};
+      const MATCH_META = [{"key":"gramd_slam_dusseldorf_2020","video":"gramd slam dusseldorf 2020.mp4","label":"Chang-Rim An (KOR) — Grand Slam Düsseldorf 2020"},{"key":"Grand_Slam_Dusseldorf","video":"Grand Slam Düsseldorf.mp4","label":"Masashi Ebinuma (JPN) — Grand Slam Düsseldorf 2019"},{"key":"mundial_toquio_2019","video":"mundial toquio 2019.mp4","label":"Rustam Orujov (AZE) — Mundial Tóquio 2019"},{"key":"slam_osaka_2018","video":"slam osaka 2018.mp4","label":"Masashi Ebinuma (JPN) — Grand Slam Osaka 2018"}];
+
+      const V = document.getElementById("v");
+      const VSRC = document.getElementById("v-source");
+
+      const fmt = (t) => {
+        const m = Math.floor(t / 60), s = Math.floor(t % 60);
+        return m + ":" + String(s).padStart(2, "0");
+      };
+      const br = (x) => String(x); // en-US keeps the dot as decimal separator
+      const num = (x, d) => br(Number(x).toFixed(d));
+      const secs = (t) => num(t, 1) + "s";
+      const I = (n, s) => `<svg class="ic" width="${s || 18}" height="${s || 18}" viewBox="0 0 24 24"><use href="#ic-${n}"/></svg>`;
+      const pctd = (x) => Math.round(100 * x) + "%";
+      const pl = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+      const noData = (missing) => `<b>No data for this match.</b> ${missing}`;
+
+      // The generator still emits Portuguese values ('branco', 'azul', 'solo', ...).
+      // They are CSS and logic keys, so they are kept as-is in the data and only
+      // translated here, at render time.
+      const COLOR = { branco: "white", azul: "blue" };
+      const cname = (c) => COLOR[c] || c;
+      const giSwatch = (c) => `<i class="sw" style="background:var(--gi-${c})"></i>`;
+      // o atleta troca de cor entre lutas, entao a global mostra a distribuicao
+      const giSpread = () => {
+        const by = {};
+        MATCH_META.forEach((m) => {
+          const c = MATCHES[m.key].athlete_color;
+          by[c] = (by[c] || 0) + 1;
+        });
+        return Object.entries(by).sort((a, b) => b[1] - a[1]);
+      };
+      const cap = (x) => String(x).charAt(0).toUpperCase() + String(x).slice(1);
+      const shortName = (n) => String(n || "").replace(/\s*\(.*?\)\s*$/, "").trim();
+      // o gerador ainda emite ono_won; athlete_won e o nome correto do campo
+      const didWin = (D) => (D.athlete_won !== undefined ? D.athlete_won : D.ono_won);
+      const nMatches = () => MATCH_META.length;
+      // eventos de arbitro do escopo atual (uma luta, ou todas na visao global)
+      const refEventsOf = (D, isGlobal) =>
+        isGlobal ? Object.values(MATCHES).flatMap((m) => m.referee || []) : (D.referee || []);
+      // tentativas atribuidas a cada lado de uma luta
+      const attemptsOf = (m, mine) =>
+        (m.attempts || []).filter((a) => {
+          const p = (a.gi || {}).pred;
+          return p && (mine ? p === m.athlete_color : p !== m.athlete_color);
+        });
+      const firstAttackRel = (m) => (m.attempts && m.attempts.length ? m.attempts[0].rel : null);
+
+      // ---- Ground-truth-anchored analysis. winner.color is the only 100%-reliable
+      // field in this data; everything below either derives from it or flags where
+      // it disagrees with what the classifiers predicted. "Went to the ground" is
+      // NOT success and NOT a point -- scoreSignal is what tells the two apart. ----
+
+      // did this solo attempt actually look like it scored? a referee call of type
+      // score/sinalizacao, near a throwing/separating phase boundary, right after it.
+      const scoreSignal = (a, D) => {
+        if (a.outcome !== "solo") return false;
+        return (D.referee || []).some((r) =>
+          (r.cat === "score" || r.cat === "sinalizacao") &&
+          (r.edge_phase === "throwing" || r.edge_phase === "separating") &&
+          a.start <= r.t && r.t <= a.end + 4
+        );
+      };
+      // the action that actually ended the match: the last attempt, if (and only
+      // if) it carries a score signal -- any earlier attempt is automatically
+      // disqualified because a later one exists after it.
+      const decisive = (D) => {
+        const atts = D.attempts;
+        if (!atts.length) return null;
+        const last = atts[atts.length - 1];
+        return scoreSignal(last, D) ? last : null;
+      };
+      // in a loss, a handful of shido cannot have decided it on their own
+      const lossType = (D) => ((D.referee || []).filter((r) => r.event === "shido").length >= 3 ? "hansoku-make" : "score");
+      const openLat = (D) => D.pace.first_att_rel - D.pace.first_engage_rel;
+      // best guess at what a shido was actually called for, from the attempt right
+      // before it -- the classifier does not attach a reason to the call itself.
+      const shidoOrigin = (s, D) => {
+        const prior = D.attempts.filter((a) => a.end < s.t);
+        if (!prior.length) return "unclear";
+        const a = prior[prior.length - 1];
+        const g = a.end + (a.ground_dur || 0);
+        if (a.outcome === "solo" && (a.ground_dur == null || a.ground_dur <= 2.5) && s.t - g <= 8) return "false attack";
+        const endedRecently = D.attempts.some((x) => s.t - x.end >= 0 && s.t - x.end <= 20);
+        if (!endedRecently) return "passivity";
+        if (["engaging", "disengaging"].includes(s.phase) || ["engaging", "disengaging"].includes(s.edge_phase)) return "grip / posture";
+        return "unclear";
+      };
+      function byTechGroup(items) {
+        const out = { sutemi_waza: { n: 0, solo: 0 }, tachi_waza: { n: 0, solo: 0 } };
+        items.forEach((a) => {
+          if (out[a.tech]) {
+            out[a.tech].n++;
+            if (a.outcome === "solo") out[a.tech].solo++;
+          }
+        });
+        return out;
+      }
+      // the winner's colour is ground truth, so if the classifier attributed the
+      // decisive action to the loser, that is a classifier miss, not a real upset
+      // -- fix it before any downstream count (pov, cards, attack cards, Global).
+      function applyDecisiveCorrection(D) {
+        const d = decisive(D);
+        if (d && d.gi && d.gi.pred !== D.winner.color) {
+          d.gi.pred = D.winner.color;
+          d.corrected = true;
+        }
+      }
+      // D.pov ships pre-baked from the generator; once a decisive attempt is
+      // corrected its attacker changes, so pov has to be rebuilt from the (now
+      // corrected) attempts array instead of trusted as-is.
+      function recomputePov(D) {
+        const mine = D.attempts.filter((a) => a.gi && a.gi.pred === D.athlete_color && a.tech);
+        const theirs = D.attempts.filter((a) => a.gi && a.gi.pred !== D.athlete_color && a.tech);
+        D.pov = {
+          opp: D.pov.opp,
+          mine_n: mine.length, mine: byTechGroup(mine),
+          mine_solo: mine.filter((a) => a.outcome === "solo").length,
+          theirs_n: theirs.length, theirs: byTechGroup(theirs),
+          theirs_solo: theirs.filter((a) => a.outcome === "solo").length,
+          suffered: theirs.filter((a) => a.outcome === "solo")
+            .map((a) => ({ t: a.start, rel: a.rel, tech: a.tech, ground: a.ground_dur })),
+          caused: mine.filter((a) => a.outcome === "solo")
+            .map((a) => ({ t: a.start, rel: a.rel, tech: a.tech, ground: a.ground_dur })),
+          undetermined: 0, won: D.pov.won,
+          scores_for: 0, scores_against: 0, shido_for: 0, shido_against: 0,
+        };
+      }
+      // GLOBAL is not shipped by the generator any more -- it is built here, live,
+      // from the (corrected) MATCHES, so it can never drift from a per-match fix.
+      function computeGlobal() {
+        const allAttempts = [];
+        Object.entries(MATCHES).forEach(([key, D]) => {
+          D.attempts.forEach((a) => {
+            const a2 = Object.assign({}, a);
+            a2.match_key = key;
+            a2.match_label = `${D.opponent} — ${D.competition}`;
+            a2.is_mine = !!(a.gi && a.gi.pred === D.athlete_color);
+            allAttempts.push(a2);
+          });
+        });
+        const mine = allAttempts.filter((a) => a.is_mine && a.tech);
+        const theirs = allAttempts.filter((a) => !a.is_mine && a.gi && a.tech);
+        const matchList = Object.values(MATCHES);
+        const wins = matchList.filter((D) => didWin(D)).length;
+        const losses = matchList.length - wins;
+        const pov = {
+          opp: "the opponents",
+          mine_n: mine.length, mine: byTechGroup(mine),
+          mine_solo: mine.filter((a) => a.outcome === "solo").length,
+          theirs_n: theirs.length, theirs: byTechGroup(theirs),
+          theirs_solo: theirs.filter((a) => a.outcome === "solo").length,
+          suffered: theirs.filter((a) => a.outcome === "solo")
+            .map((a) => ({ t: a.start, rel: a.rel, tech: a.tech, ground: a.ground_dur, match_label: a.match_label })),
+          caused: mine.filter((a) => a.outcome === "solo")
+            .map((a) => ({ t: a.start, rel: a.rel, tech: a.tech, ground: a.ground_dur, match_label: a.match_label })),
+          undetermined: 0, won: wins > losses,
+          scores_for: 0, scores_against: 0, shido_for: 0, shido_against: 0,
+        };
+        const throws = {
+          n: allAttempts.length,
+          solo: allAttempts.filter((a) => a.outcome === "solo").length,
+          defendida: allAttempts.filter((a) => a.outcome === "defendida").length,
+        };
+        const gi = { acc: matchList[0].gi.acc, ran_on: allAttempts.length, confirmed: 0, indefinido: 0 };
+        return {
+          match_id: "All matches (aggregate)", athlete: matchList[0].athlete,
+          opponent: `${matchList.length} different opponents`, competition: `${matchList.length} competitions`,
+          record: `${wins}-${losses}`, attempts: allAttempts, pov, throws, gi,
+          outcomes: {
+            scores: matchList.reduce((s, D) => s + D.outcomes.scores, 0),
+            shido: matchList.reduce((s, D) => s + D.outcomes.shido, 0),
+          },
+        };
+      }
+      Object.values(MATCHES).forEach((D) => { applyDecisiveCorrection(D); recomputePov(D); });
+      const GLOBAL = computeGlobal();
+
+      const OUTCOME = { solo: "to the ground", defendida: "defended", separou: "broke off" };
+      const DATA_TR = [
+        ["Todas as lutas (agregado)", "All matches (aggregate)"],
+        ["Mundial Tóquio", "Tokyo World Championships"],
+        ["Mundial", "World Championships"],
+      ];
+      const tr = (x) => DATA_TR.reduce((a, [p, e]) => a.split(p).join(e), String(x ?? ""));
+      const CONF_THRESHOLD = 0.62; // Youden's J optimum on pooled hits/misses confidence (kept in sync with the PT report)
+      // low-confidence flag applies to OUR technique/color classifiers only (the
+      // referee event-type classifier is a separate model, always shown neutrally)
+      const isLowConf = (c) => c != null && c < CONF_THRESHOLD; // c: 0-1 fraction (gi.conf)
+      const isLowConfPct = (p) => p != null && p < CONF_THRESHOLD * 100; // p: 0-100 (tech conf)
+      // shared confidence display for technique AND color, so both look the same:
+      // graded bar (green >=80%, yellow between threshold and 80%, red below threshold) + caption.
+      const confTier = (p) => (p >= 80 ? "ok" : p >= CONF_THRESHOLD * 100 ? "warn" : "bad");
+      const confBlock = (p, label) => `<div class="bar"><i class="${confTier(p)}" style="width:${p}%"></i></div>
+        <span style="font-size:11.5px;color:var(--tx3)">${p}% model confidence</span>${
+          p < CONF_THRESHOLD * 100 ? `<div class="pills"><span class="pill warn">${label}: low confidence</span></div>` : ""
+        }`;
+
+      const PHGROUP = {
+        start: "prep", end: "prep", positioning: "reset", waiting: "reset", separating: "reset",
+        disengaging: "reset", approaching: "approach", engaging: "grip", throwing: "attack", ground: "ground",
+      };
+      const GROUP = {
+        prep: { c: "var(--c-prep)", lb: "Outside the match", ic: "flag" },
+        reset: { c: "var(--c-reset)", lb: "No grip", ic: "standup" },
+        approach: { c: "var(--c-approach)", lb: "Closing in", ic: "approach" },
+        grip: { c: "var(--c-grip)", lb: "Grip fight (kumi-kata)", ic: "grip" },
+        attack: { c: "var(--c-attack)", lb: "Throw attempt", ic: "attempt" },
+        ground: { c: "var(--c-ground)", lb: "Groundwork (ne-waza)", ic: "ground" },
+      };
+      const PHNAME = {
+        start: "outside the match", positioning: "repositioning", waiting: "stopped", approaching: "closing in",
+        engaging: "grip fight", throwing: "throw attempt", ground: "groundwork", separating: "back to standing",
+        disengaging: "breaking the grip", end: "outside the match",
+      };
+      const PHIC = {
+        start: "flag", end: "flag", positioning: "standup", waiting: "wait", separating: "standup",
+        disengaging: "standup", approaching: "approach", engaging: "grip", throwing: "attempt", ground: "ground",
+      };
+      const TECHNAME = {
+        tachi_waza: { n: "Tachi-waza", ic: "tachi", d: "standing throw: the attacker stays on their feet" },
+        sutemi_waza: { n: "Sutemi-waza", ic: "sutemi", d: "sacrifice throw: the attacker drops to the mat to throw" },
+      };
+      const REFNAME = {
+        mate: { n: "Mate", d: "match stopped", ic: "mate" },
+        winner_declaration: { n: "Winner declaration", d: "referee points to the winner", ic: "winner" },
+        fix_judogi: { n: "Fix the judogi", d: "instruction to the athlete, not a penalty", ic: "judogi" },
+        hajime: { n: "Hajime", d: "start / restart", ic: "flag" },
+        osaekomi: { n: "Osaekomi", d: "valid hold-down", ic: "ground" },
+        toketa: { n: "Toketa", d: "hold-down broken", ic: "standup" },
+        shido: { n: "Shido", d: "penalty / warning", ic: "warn" },
+        ippon: { n: "Ippon", d: "maximum score", ic: "ippon" },
+        go_to_starting_positions: { n: "Starting positions", d: "instruction to restart from the centre of the mat", ic: "flag" },
+        stand_up: { n: "Stand up", d: "instruction to get up off the mat", ic: "standup" },
+        sinalizacao: { n: "Referee signal", d: "gesture detected, but the frame could not be classified by type", ic: "mate" },
+      };
+
+      let STATE = { D: null, VD: 0, MS: 0, ME: 0, MD: 0, MOM: [], key: null, isGlobal: false };
+      let loop = null, curMom = -1, lastKey = null;
+      const PREROLL = 2.5, TAIL = 3.0;
+
+      const posX = (t) => (100 * t) / STATE.VD + "%";
+      const wid = (d) => (100 * d) / STATE.VD + "%";
+      const relTxt = (t) =>
+        t < STATE.MS ? "before the match" : t > STATE.ME ? "after the end" : secs(t - STATE.MS) + " into the match";
+      const phaseAt = (t) =>
+        STATE.D.segments.find((s) => t >= s.start && t < s.end) || STATE.D.segments[STATE.D.segments.length - 1];
+
+      function buildMoments(D, MS, ME, MD) {
+        const M = [], seg = D.segments, pc = D.pace;
+        const push = (t, ic, c, title, detail) => M.push({ t, ic, c, title, detail });
+        push(MS, "approach", "var(--c-approach)", "Match starts", `First approach. ${secs(MD)} of match ahead.`);
+        push(pc.first_engage, "grip", "var(--c-grip)", "First real grip",
+             `${secs(pc.first_engage_rel)} after the match started.`);
+        seg.forEach((s, i) => {
+          if (!s.in_match) return;
+          if (s.phase === "engaging" && s.dur >= 5 && s.start !== pc.first_engage)
+            push(s.start, "grip", "var(--c-grip)", "Long grip fight", `${secs(s.dur)} of kumi-kata with no attack.`);
+          if (s.phase === "separating" || s.phase === "disengaging")
+            push(s.start, "standup", "var(--c-reset)", "Back to standing", `End of ${secs(seg[i - 1] ? seg[i - 1].dur : 0)} on the ground.`);
+          if (s.phase === "waiting")
+            push(s.start, "wait", "var(--c-reset)", "Match stopped", `${secs(s.dur)} with no action.`);
+        });
+        D.attempts.forEach((a) => {
+          const t = a.tech ? TECHNAME[a.tech] : null;
+          const tx = t ? ` ${t.n} (${a.conf}% confidence).` : "";
+          push(a.start, t ? t.ic : "attempt", "var(--c-attack)", `Attempt ${a.n} of ${D.attempts.length}`,
+               `${secs(a.dur)} entry. ` + (a.outcome === "solo" ? `Went to the ground, ${secs(a.ground_dur)} of ne-waza.${tx}` : `Defended, the grip fight continued.${tx}`));
+        });
+        D.referee.forEach((r) => {
+          const n = REFNAME[r.event] || REFNAME.sinalizacao;
+          push(r.t, n.ic, "var(--accent)", "Referee: " + n.n, n.d.charAt(0).toUpperCase() + n.d.slice(1) + ".");
+        });
+        push(ME, "flag", "var(--c-prep)", "Match ends", "End of match time.");
+        M.sort((a, b) => a.t - b.t);
+        return M;
+      }
+
+      const bestTech = (o) => {
+        const ks = ["sutemi_waza", "tachi_waza"].filter((k) => o[k].n > 0);
+        if (!ks.length) return null;
+        ks.sort((a, b) => o[b].solo / o[b].n - o[a].solo / o[a].n || o[b].n - o[a].n);
+        return ks[0];
+      };
+      const techList = (o) =>
+        ["sutemi_waza", "tachi_waza"].filter((k) => o[k].n > 0)
+          .map((k) => `${TECHNAME[k].n} ${o[k].solo} of ${o[k].n} to the ground`).join("; ");
+      const thirds = (arr, MD) => {
+        const t = [0, 0, 0];
+        arr.forEach((x) => t[Math.min(2, Math.floor((3 * x.rel) / MD))]++);
+        return t;
+      };
+      const median = (arr) => {
+        if (!arr.length) return null;
+        const s = [...arr].sort((a, b) => a - b), n = s.length;
+        return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+      };
+      // technique breakdown counted by scoreSignal, not by "went to the ground" --
+      // works in both single-match mode (D.attempts, context = D) and Global mode
+      // (D.attempts tagged with match_key/is_mine by computeGlobal, context = that match).
+      function scoredTechBreakdown(D, isGlobal) {
+        const mine = isGlobal
+          ? D.attempts.filter((a) => a.is_mine && a.tech)
+          : D.attempts.filter((a) => a.gi && a.gi.pred === D.athlete_color && a.tech);
+        const out = { sutemi_waza: { n: 0, scored: 0 }, tachi_waza: { n: 0, scored: 0 } };
+        mine.forEach((a) => {
+          const ctx = isGlobal ? MATCHES[a.match_key] : D;
+          if (out[a.tech]) {
+            out[a.tech].n++;
+            if (scoreSignal(a, ctx)) out[a.tech].scored++;
+          }
+        });
+        return out;
+      }
+      const bestScoredTech = (o) => {
+        const ks = ["sutemi_waza", "tachi_waza"].filter((k) => o[k].scored > 0);
+        if (!ks.length) return null;
+        ks.sort((a, b) => o[b].scored / o[b].n - o[a].scored / o[a].n || o[b].scored - o[a].scored);
+        return ks[0];
+      };
+
+      // ---- Data checks: plausibility / consistency flags over the (corrected) data.
+      // Every check is computed, none are hardcoded, and each only renders when it
+      // actually fires. ----
+      const ATHLETE_STYLE = { "Shohei Ono (JPN)": "tachi_waza" };
+      function stylePlausibilityAlert(D, isGlobal) {
+        const style = ATHLETE_STYLE[D.athlete];
+        if (!style) return null;
+        const mine = isGlobal
+          ? D.attempts.filter((a) => a.is_mine && a.tech)
+          : D.attempts.filter((a) => a.gi && a.gi.pred === D.athlete_color && a.tech);
+        if (mine.length < 5) return null;
+        const other = style === "tachi_waza" ? "sutemi_waza" : "tachi_waza";
+        const otherCount = mine.filter((a) => a.tech === other).length;
+        const frac = otherCount / mine.length;
+        if (frac <= 0.6) return null;
+        return { n: otherCount, total: mine.length, frac, techName: TECHNAME[other].n };
+      }
+      function checkMissingDecisive(D, isGlobal) {
+        const missedIn = (m) => didWin(m) && m.outcomes.scores === 0 && (m.referee || []).filter((r) => r.event === "shido").length < 3;
+        if (!isGlobal) return missedIn(D) ? "Deciding score missed by the referee classifier." : null;
+        const flagged = Object.values(MATCHES).filter(missedIn);
+        return flagged.length
+          ? `Deciding score missed by the referee classifier in ${flagged.length} of ${Object.keys(MATCHES).length} matches.`
+          : null;
+      }
+      function confFilterAsymmetry() {
+        const bothConf = (a) => a.tech != null && a.conf != null && a.conf >= CONF_THRESHOLD * 100 && a.gi && a.gi.conf >= CONF_THRESHOLD;
+        const lossAtt = [], winAtt = [];
+        Object.values(MATCHES).forEach((D) => { (didWin(D) ? winAtt : lossAtt).push(...D.attempts); });
+        return {
+          lossN: lossAtt.length, lossConf: lossAtt.filter(bothConf).length,
+          winN: winAtt.length, winConf: winAtt.filter(bothConf).length,
+        };
+      }
+      function groundVsScoreCheck(D, isGlobal) {
+        const solo = D.attempts.filter((a) => a.outcome === "solo");
+        const withScore = solo.filter((a) => scoreSignal(a, isGlobal ? MATCHES[a.match_key] : D));
+        return { n: solo.length, withScore: withScore.length };
+      }
+      function dataChecks(D, isGlobal) {
+        const out = [];
+        const missing = checkMissingDecisive(D, isGlobal);
+        if (missing) out.push(missing);
+        const alert = stylePlausibilityAlert(D, isGlobal);
+        if (alert) {
+          const styleName = ATHLETE_STYLE[D.athlete] === "tachi_waza" ? "tachi-waza" : "sutemi-waza";
+          out.push(`${shortName(D.athlete)} is a known ${styleName} specialist, but ${alert.n} of ${alert.total}
+            (${Math.round(100 * alert.frac)}%) of the attributed attempts here are ${alert.techName} --
+            worth checking whether the technique labels are being flipped for this athlete.`);
+        }
+        if (isGlobal) {
+          const asym = confFilterAsymmetry();
+          const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+          out.push(`The confidence filter (technique and colour both &ge; ${Math.round(CONF_THRESHOLD * 100)}%) passes
+            ${asym.lossConf} of ${asym.lossN} (${pct(asym.lossConf, asym.lossN)}%) attempts in the losses, versus
+            ${asym.winConf} of ${asym.winN} (${pct(asym.winConf, asym.winN)}%) in the wins -- a real asymmetry,
+            worth keeping in mind before trusting any loss-side number here.`);
+        }
+        const gvs = groundVsScoreCheck(D, isGlobal);
+        if (gvs.n) out.push(`${gvs.withScore} of ${gvs.n} "went to the ground" had a score signal.`);
+        return out;
+      }
+
+      // ---- ETAPA 2 (experimental): head-to-head and pre-attack grip duration. ----
+      function headToHead() {
+        const byOpp = {};
+        Object.entries(MATCHES).forEach(([key, D]) => { (byOpp[D.opponent] = byOpp[D.opponent] || []).push(D); });
+        return Object.entries(byOpp)
+          .filter(([, list]) => list.some((m) => didWin(m)) && list.some((m) => !didWin(m)))
+          .map(([opp, list]) => ({
+            opponent: opp,
+            matches: list.map((D) => {
+              const theirs = D.attempts.filter((a) => a.gi && a.gi.pred !== D.athlete_color && a.tech);
+              const toGround = theirs.filter((a) => a.outcome === "solo").length;
+              const sutemi = theirs.filter((a) => a.tech === "sutemi_waza").length;
+              return { won: didWin(D), competition: D.competition, n: theirs.length, toGround, sutemi, openLat: openLat(D) };
+            }),
+          }));
+      }
+      function priorGripDuration(a, D) {
+        const segs = D.segments;
+        let i = segs.findIndex((s) => Math.abs(s.end - a.start) < 0.05);
+        if (i === -1) {
+          i = segs.findIndex((s) => s.start <= a.start && a.start < s.end);
+          if (i > 0) i -= 1; else return 0;
+        }
+        let dur = 0;
+        while (i >= 0 && segs[i].phase === "engaging") { dur += segs[i].dur; i--; }
+        return dur;
+      }
+      function attacksBeforeSettledGrip() {
+        const lossVals = [], winVals = [];
+        Object.values(MATCHES).forEach((D) => {
+          const theirs = D.attempts.filter((a) => a.gi && a.gi.pred !== D.athlete_color);
+          const vals = theirs.map((a) => priorGripDuration(a, D));
+          (didWin(D) ? winVals : lossVals).push(...vals);
+        });
+        return { lossMedian: median(lossVals), lossN: lossVals.length, winMedian: median(winVals), winN: winVals.length };
+      }
+
+      function povCards(D, isGlobal) {
+        const P = D.pov, opp = isGlobal ? "the opponents" : shortName(D.opponent);
+        const bt = bestTech(P.theirs);
+        const sofri = P.suffered;
+        const me = shortName(D.athlete);
+        const dist = isGlobal ? null : thirds(sofri, D.match_dur);
+        const C = [];
+
+        // 1) which technique I land best -- scored throws only, never ranked by "went to the ground"
+        const scoredBreak = scoredTechBreakdown(D, isGlobal);
+        const bst = bestScoredTech(scoredBreak);
+        C.push(bst ? {
+          k: "ok", tag: "Drill more", ic: TECHNAME[bst].ic, big: TECHNAME[bst].n,
+          t: "Which technique I land best",
+          d: `${["sutemi_waza", "tachi_waza"].filter((k) => scoredBreak[k].n > 0)
+                .map((k) => `${TECHNAME[k].n} ${scoredBreak[k].scored} of ${scoredBreak[k].n} scored`).join("; ")}.
+              Only attempts with a detected score signal count here -- going to the ground is not a point.`,
+        } : {
+          k: "none", tag: "No answer", ic: "warn", big: "No scored throw yet", t: "Which technique I land best",
+          d: noData(`No attempt of yours has a detected score signal ${isGlobal ? "across these matches" : "in this match"} yet.`),
+        });
+
+        // 2) which technique I need to defend
+        C.push(bt ? {
+          k: "warn", tag: "Defend", ic: TECHNAME[bt].ic, big: TECHNAME[bt].n,
+          t: "Which technique I need to defend",
+          d: `What put you down most: ${techList(P.theirs)}. ${cap(opp)} attacked ${pl(P.theirs_n, "time", "times")} and
+            ${P.theirs_solo === 1 ? "1 went" : P.theirs_solo + " went"} to the ground.`,
+        } : {
+          k: "none", tag: "No answer", ic: "warn", big: "0 techniques", t: "Which technique I need to defend",
+          d: noData(`${cap(opp)} had no technique attributed, so there is nothing to study on defence here.`),
+        });
+
+        // 3) when I get caught
+        C.push(sofri.length ? {
+          k: "warn", tag: "When I get caught", ic: "ground", big: `${sofri.length} to the ground`,
+          t: "When in the match I get caught",
+          d: isGlobal
+            ? `At ${sofri.map((x) => tr(x.match_label) + " (" + fmt(x.t) + ")").join(", ")}.`
+            : `At ${sofri.map((x) => fmt(x.t)).join(", ")}. By third of the match: <b>${dist[0]}</b> early,
+               <b>${dist[1]}</b> mid, <b>${dist[2]}</b> late.
+               ${dist[2] > dist[0] ? "Peak at the end, which usually points to conditioning." : "No peak at the end."}`,
+        } : {
+          k: "ok", tag: "Nothing conceded", ic: "ground", big: "0 to the ground", t: "When in the match I get caught",
+          d: `You were not taken to the ground by any opponent attempt ${isGlobal ? "across these matches" : "in this match"}.`,
+        });
+
+        // 4) what decided the match (single-match only -- Global has no one deciding action)
+        if (!isGlobal) {
+          const d = decisive(D);
+          if (d) {
+            const t = d.tech ? TECHNAME[d.tech] : null;
+            const pct = Math.round((100 * d.rel) / D.match_dur);
+            const author = d.gi.pred === D.athlete_color ? me : opp;
+            C.push({
+              k: "info", tag: "Deciding action", ic: t ? t.ic : "attempt", big: t ? t.n : "Unclassified",
+              t: "What decided the match",
+              d: `${cap(author)} scored with ${t ? t.n : "an unclassified technique"} at ${fmt(d.start)}
+                  (${pct}% into the match).` + (d.corrected
+                    ? `<div class="pills"><span class="pill warn">attribution corrected by result</span></div>` : ""),
+            });
+          } else {
+            C.push({
+              k: "none", tag: "No answer", ic: "warn", big: "Not detected", t: "What decided the match",
+              d: noData("The deciding score was not detected in this video."),
+            });
+          }
+        }
+
+        // 5) lost on a score or on penalties?
+        if (isGlobal) {
+          const matchList = Object.values(MATCHES);
+          const lost = matchList.filter((m) => !didWin(m));
+          if (!lost.length) {
+            C.push({ k: "ok", tag: "No answer", ic: "warn", big: "0 losses", t: "Lost on a score or on penalties?",
+              d: `${me} has not lost any of the ${matchList.length} analysed matches.` });
+          } else {
+            const byType = {};
+            lost.forEach((m) => { const lt = lossType(m); byType[lt] = (byType[lt] || 0) + 1; });
+            const parts = Object.entries(byType).map(([k, n]) => `${n} by ${k}`).join(", ");
+            C.push({
+              k: "warn", tag: "Pattern", ic: "warn", big: `${lost.length} of ${matchList.length}`,
+              t: "Lost on a score or on penalties?",
+              d: `Across the ${lost.length} losses: ${parts}.` +
+                 (byType["hansoku-make"] ? "" : " None were decided by accumulated shido alone -- you lost to a throw, not to penalties.") +
+                 ` Shido missed by the referee classifier would change this.`,
+            });
+          }
+        } else if (!didWin(D)) {
+          const lt = lossType(D);
+          const nShido = (D.referee || []).filter((r) => r.event === "shido").length;
+          C.push({
+            k: "warn", tag: "Answer", ic: "warn", big: cap(lt), t: "Lost on a score or on penalties?",
+            d: (lt === "score"
+              ? `You didn't lose on penalties: ${nShido} shido can't decide a match. You lost to a throw.`
+              : `You lost on accumulated penalties: ${nShido} shido reached hansoku-make.`)
+              + ` Shido missed by the referee classifier would change this.`,
+          });
+        } else {
+          const nShido = (D.referee || []).filter((r) => r.event === "shido").length;
+          C.push({
+            k: "ok", tag: "Answer", ic: "ok", big: "Win", t: "Lost on a score or on penalties?",
+            d: `You won this match (${D.outcomes.scores} ippon, ${nShido} shido detected).`,
+          });
+        }
+
+        // 6) where the penalties come from -- by likely origin, not by phase
+        const shidoPairs = isGlobal
+          ? Object.values(MATCHES).flatMap((m) => (m.referee || []).filter((r) => r.event === "shido").map((r) => ({ r, m })))
+          : (D.referee || []).filter((r) => r.event === "shido").map((r) => ({ r, m: D }));
+        const byOrigin = {};
+        shidoPairs.forEach(({ r, m }) => { const o = shidoOrigin(r, m); byOrigin[o] = (byOrigin[o] || 0) + 1; });
+        const originList = Object.entries(byOrigin).sort((a, b) => b[1] - a[1]);
+        C.push(shidoPairs.length ? {
+          k: "warn", tag: "Partial answer", ic: "warn", big: pl(shidoPairs.length, "shido", "shido"),
+          t: "Where the penalties come from",
+          d: `By likely origin: ${originList.map(([o, n]) => `<b>${n}</b> ${o}`).join(", ")}.
+              Still not split by who was penalised -- this only says what was happening on the mat
+              when the call came, not which athlete it was against.`,
+        } : {
+          k: "none", tag: "No answer", ic: "warn", big: "0 shido",
+          t: "Where the penalties come from",
+          d: noData(`No shido detected ${isGlobal ? "across these matches" : "in this match"}.`),
+        });
+
+        // 7) rushed opening
+        if (isGlobal) {
+          const matchList = Object.values(MATCHES);
+          const losses = matchList.filter((m) => !didWin(m)).map(openLat);
+          const wins = matchList.filter((m) => didWin(m)).map(openLat);
+          const ml = median(losses), mw = median(wins);
+          C.push({
+            k: "warn", tag: "Pattern", ic: "grip",
+            big: ml != null && mw != null ? `${secs(ml)} vs ${secs(mw)}` : "n/a",
+            t: "Rushed opening",
+            d: ml != null && mw != null
+              ? `In the losses the first attack came ~${secs(ml)} after the first grip (n=${losses.length});
+                 in the wins, ~${secs(mw)} (n=${wins.length}). When the match turns into an exchange of
+                 attacks before you control the grip, you lose.`
+              : noData("Not enough matches with a known result to compare."),
+          });
+        } else {
+          const ol = openLat(D);
+          const rushed = ol < 15;
+          C.push({
+            k: rushed ? "warn" : "ok", tag: rushed ? "Too fast" : "Controlled", ic: "grip",
+            big: secs(ol), t: "Rushed opening",
+            d: `The first attempt came ${secs(ol)} after the first real grip.` +
+               (rushed ? " That is a fast entry -- you attacked before settling the grip fight."
+                       : " A settled grip fight came before the first attempt."),
+          });
+        }
+
+        // 8) initiative
+        C.push({
+          k: P.mine_n >= P.theirs_n ? "ok" : "warn", tag: "Initiative", ic: "attempt",
+          big: `${Math.max(P.mine_n, P.theirs_n)} of ${D.gi.ran_on}`,
+          t: P.mine_n >= P.theirs_n ? "The initiative was yours" : "The initiative was the opponent's",
+          d: `Of the ${D.gi.ran_on} attempts with a recognised technique, ${pl(P.mine_n, "is yours", "are yours")} and
+              ${P.theirs_n === 1 ? "1 is" : P.theirs_n + " are"} the opponent's.
+              ${P.mine_solo === 1 ? "1 of them went" : P.mine_solo + " of them went"} to the ground in your favour,
+              against ${P.theirs_solo} the other way.${
+                !isGlobal && firstAttackRel(D) !== null
+                  ? ` First attempt of the match at ${secs(firstAttackRel(D))} in.` : ""}`,
+        });
+
+        // style-plausibility check flags the two technique cards, if it fires
+        const alert = stylePlausibilityAlert(D, isGlobal);
+        if (alert) {
+          const pill = `<div class="pills"><span class="pill warn">check technique labels</span></div>`;
+          C.forEach((c) => {
+            if (c.t === "Which technique I land best" || c.t === "Which technique I need to defend") c.d += pill;
+          });
+        }
+        return C;
+      }
+
+      function renderPov() {
+        const D = STATE.D, isGlobal = STATE.isGlobal;
+        document.getElementById("global-banner").style.display = isGlobal ? "" : "none";
+        document.getElementById("leitura-lede").innerHTML = isGlobal
+          ? `The questions a coach asks, aggregated over the ${nMatches()} matches of
+             <b>${D.athlete}</b>. Record: ${D.record.replace("-", " wins / ")} losses.`
+          : `The questions a coach asks, from the point of view of <b>${D.athlete}</b>, in the
+             <b>${cname(D.athlete_color)}</b> judogi, against ${D.opponent}. ${D.gi.ran_on} attempts
+             carry a classified technique and an attributed athlete.
+             <a href="#detalhes">Details</a>.`;
+        document.getElementById("cards").innerHTML = povCards(D, isGlobal)
+          .map((c) => `
+    <div class="card ${c.k}">
+      <div class="k">${I(c.ic, 15)}${c.tag}</div>
+      <div class="big">${c.big}</div>
+      <div class="t">${c.t}</div>
+      <div class="d">${c.d}</div>
+    </div>`).join("");
+        renderAtk();
+      }
+
+      function renderAtk() {
+        const D = STATE.D, isGlobal = STATE.isGlobal, P = D.pov;
+        document.getElementById("atk-lede").innerHTML = (isGlobal
+          ? `<b>${D.throws.n} attempts</b> across the ${nMatches()} matches: ${D.throws.solo} to the ground, ${D.throws.defendida} defended.`
+          : `<b>${D.throws.n} attempts</b> in ${secs(D.pace.window)}: ${D.throws.solo} to the ground,
+             ${D.throws.defendida} defended.`)
+          + ` Technique and color always identify whoever <b>initiates</b> the throw attempt (the attacker for that entry).`;
+
+        document.getElementById("atk").innerHTML = D.attempts.map((a) => {
+          const solo = a.outcome === "solo", t = a.tech ? TECHNAME[a.tech] : null;
+          const dono = (a.gi || {}).pred;
+          const isMine = dono && (isGlobal ? MATCHES[a.match_key].athlete_color === dono : D.athlete_color === dono);
+          const who = !dono ? null
+            : isMine
+              ? shortName(isGlobal ? MATCHES[a.match_key].athlete : D.athlete)
+              : shortName(isGlobal ? MATCHES[a.match_key].opponent : D.opponent);
+          const isAthlete = !!dono && isMine;
+          const clickAttr = isGlobal ? `data-match="${a.match_key}" data-t="${a.start}"` : `data-t="${a.start}"`;
+          return `<div class="acard ${dono ? "gi-" + dono : "gi-none"}" ${clickAttr}>
+      <div class="hd"><div>
+        <div class="n">ATTEMPT ${a.n}</div>
+        <div class="tm">${fmt(a.start)}</div>
+        <div class="sub">${isGlobal ? "" : secs(a.rel) + " into the match · "}${secs(a.dur)} entry (${a.frames} frames)</div>
+      </div><span class="pic" style="background:${dono ? "var(--gi-" + dono + ")" : "var(--line)"};
+        color:${dono === "branco" ? "var(--gi-branco-ink)" : "#fff"}">${I(t ? t.ic : "attempt", 20)}</span></div>
+      <div class="out ${solo ? "solo" : "def"}">${solo ? "→ went to the ground (" + secs(a.ground_dur) + ")" : "→ defended"}</div>
+      <div class="tech">${t
+        ? `<b>${t.n}</b> · ${t.d}${confBlock(a.conf, "technique")}`
+        : "No technique classified."}</div>
+      ${who ? `<div class="pills"><span class="pill gi-${dono}">${who}</span></div>
+      ${a.gi.source === "modelo" ? confBlock(Math.round(100 * a.gi.conf), "attribution") : ""}` : ""}
+      ${isGlobal ? `<div class="match-tag">${tr(a.match_label)}</div>` : ""}
+    </div>`;
+        }).join("");
+      }
+      document.getElementById("atk").addEventListener("click", (e) => {
+        const a = e.target.closest(".acard");
+        if (!a) return;
+        if (STATE.isGlobal && a.dataset.match) {
+          document.getElementById("match-select").value = a.dataset.match;
+          loadMatch(a.dataset.match);
+          setTimeout(() => { seek(parseFloat(a.dataset.t), true); reveal(); }, 50);
+        } else {
+          seek(parseFloat(a.dataset.t), true);
+          reveal();
+        }
+      });
+
+      function reveal() {
+        if (window.matchMedia("(max-width:860px)").matches) V.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      function seek(t, useRoll) {
+        lastKey = t;
+        const to = Math.max(0, useRoll ? t - PREROLL : t);
+        if (V.readyState === 0) V.load();
+        V.currentTime = to;
+        if (loop !== null) loop = { a: to, b: Math.min(STATE.VD, t + TAIL) };
+        V.play().catch(() => {});
+        paint(to);
+      }
+      document.body.addEventListener("click", (e) => {
+        const b = e.target.closest(".seek");
+        if (b) { e.preventDefault(); seek(parseFloat(b.dataset.t), true); reveal(); }
+      });
+      const stripEl = document.getElementById("strip");
+      stripEl.addEventListener("click", (e) => {
+        if (STATE.isGlobal) return;
+        const m = e.target.closest(".m");
+        if (m) { seek(parseFloat(m.dataset.t), true); return; }
+        const r = stripEl.getBoundingClientRect();
+        const frac = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        seek(frac * STATE.VD, false);
+      });
+      document.getElementById("moments").addEventListener("click", (e) => {
+        const b = e.target.closest(".mo");
+        if (b) { seek(parseFloat(b.dataset.t), true); reveal(); }
+      });
+      function momAt(t) {
+        let i = 0;
+        STATE.MOM.forEach((m, k) => { if (t >= m.t) i = k; });
+        return i;
+      }
+      function paint(t) {
+        if (STATE.isGlobal) return;
+        document.getElementById("ph").style.left = posX(t);
+        document.getElementById("now-clock").textContent = fmt(t);
+        document.getElementById("now-sub").textContent = relTxt(t);
+        const s = phaseAt(t), g = GROUP[PHGROUP[s.phase]];
+        const pic = document.getElementById("now-pic");
+        pic.style.background = g.c;
+        pic.innerHTML = I(PHIC[s.phase], 17);
+        document.getElementById("now-phase").textContent = PHNAME[s.phase].charAt(0).toUpperCase() + PHNAME[s.phase].slice(1);
+        const i = momAt(t), m = STATE.MOM[i];
+        if (m) {
+          document.getElementById("now-title").textContent = m.title;
+          document.getElementById("now-detail").textContent = m.detail;
+        }
+        if (i !== curMom) {
+          document.querySelectorAll(".mo.cur").forEach((e) => e.classList.remove("cur"));
+          const el = document.querySelector(`.mo[data-i="${i}"]`);
+          if (el) el.classList.add("cur");
+          curMom = i;
+        }
+      }
+      V.addEventListener("timeupdate", () => {
+        if (loop && (V.currentTime >= loop.b || V.currentTime < loop.a - 0.5)) V.currentTime = loop.a;
+        paint(V.currentTime);
+      });
+      V.addEventListener("loadedmetadata", () => paint(0));
+      document.getElementById("btn-loop").addEventListener("click", function () {
+        if (loop) {
+          loop = null; this.classList.remove("on"); this.textContent = "↻ loop";
+        } else {
+          const t = STATE.MOM[momAt(V.currentTime)].t;
+          loop = { a: Math.max(0, t - PREROLL), b: Math.min(STATE.VD, t + TAIL) };
+          V.currentTime = loop.a; V.play().catch(() => {});
+          this.classList.add("on"); this.textContent = "↻ looping";
+        }
+      });
+      function jump(dir) {
+        const t = V.currentTime;
+        const near = lastKey !== null && t >= lastKey - PREROLL - 0.2 && t <= lastKey + 8;
+        const ref = near ? lastKey : t;
+        const KEY = STATE.MOM.map((m) => m.t);
+        const to = dir > 0 ? KEY.find((k) => k > ref + 0.05) : [...KEY].reverse().find((k) => k < ref - 0.05);
+        if (to !== undefined) { seek(to, true); reveal(); }
+      }
+      document.getElementById("btn-prev").addEventListener("click", () => jump(-1));
+      document.getElementById("btn-next").addEventListener("click", () => jump(1));
+      document.getElementById("btn-collapse").addEventListener("click", function () {
+        const st = document.getElementById("stage");
+        st.classList.toggle("collapsed");
+        this.textContent = st.classList.contains("collapsed") ? "show video" : "hide video";
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.target.matches("input,textarea,select")) return;
+        if (e.code === "Space") { e.preventDefault(); V.paused ? V.play() : V.pause(); }
+        if (e.code === "ArrowRight") { e.preventDefault(); document.getElementById("btn-next").click(); }
+        if (e.code === "ArrowLeft") { e.preventDefault(); document.getElementById("btn-prev").click(); }
+      });
+
+      function renderTimeline() {
+        const D = STATE.D;
+        document.getElementById("band").innerHTML = D.segments.map((s) => {
+          const g = GROUP[PHGROUP[s.phase]] || GROUP.reset;
+          return `<i style="left:${posX(s.start)};width:${wid(s.dur)};background:${g.c}"
+     title="${PHNAME[s.phase] || s.phase} · ${fmt(s.start)} a ${fmt(s.end)} · ${secs(s.dur)}"></i>`;
+        }).join("");
+
+        const marks = (el, items) => (el.innerHTML = items.map((o) =>
+          `<span class="m" data-t="${o.t}" title="${o.title}" style="left:${posX(o.t)};color:${o.c}">${I(o.ic, 15)}</span>`
+        ).join(""));
+        marks(document.getElementById("row-att"), D.attempts.filter((a) => a.outcome === "solo").map((a) => ({
+          t: a.start, ic: "attempt", c: "var(--c-attack)", title: `Attempt ${a.n} · ${fmt(a.start)} · ${OUTCOME[a.outcome] || a.outcome}`,
+        })));
+        marks(document.getElementById("row-tech"), D.techniques.filter((x) => {
+          const att = D.attempts.find((a) => a.start === x.attempt_at);
+          return att && att.outcome === "solo";
+        }).map((x) => {
+          const low = isLowConfPct(x.conf);
+          return { t: x.t, ic: TECHNAME[x.group].ic, c: low ? "var(--lowconf)" : "var(--c-ground)",
+                   title: `${TECHNAME[x.group].n} · ${fmt(x.t)} · ${x.conf}% confidence${low ? " (low)" : ""}` };
+        }));
+        marks(document.getElementById("row-ref"), D.referee.map((r) => {
+          const n = REFNAME[r.event] || REFNAME.sinalizacao;
+          return { t: r.t, ic: n.ic, c: "var(--accent)", title: `${n.n} · ${fmt(r.t)}` };
+        }));
+
+        let ax = "";
+        for (let t = 0; t <= STATE.VD; t += 30) {
+          const p = (100 * t) / STATE.VD;
+          const tf = p < 2 ? "translateX(0)" : p > 96 ? "translateX(-100%)" : "translateX(-50%)";
+          ax += `<span style="left:${p}%;transform:${tf}">${fmt(t)}</span>`;
+        }
+        document.getElementById("axis").innerHTML = ax;
+
+        document.getElementById("masks").innerHTML =
+          `<div class="outside" style="left:0;width:${wid(STATE.MS)}"></div>
+           <div class="outside" style="left:${posX(STATE.ME)};width:${wid(STATE.VD - STATE.ME)}"></div>
+           <div class="bound" style="left:${posX(STATE.MS)}"></div>
+           <div class="bound" style="left:${posX(STATE.ME)}"></div>`;
+        document.getElementById("bounds").innerHTML =
+          `<span class="bstart" style="left:${posX(STATE.MS)}">match starts · ${fmt(STATE.MS)}</span>
+           <span class="bend" style="left:${posX(STATE.ME)}">match ends · ${fmt(STATE.ME)}</span>`;
+        document.getElementById("legend").innerHTML = Object.values(GROUP)
+          .map((g) => `<span><i class="sw" style="background:${g.c}"></i>${g.lb}</span>`).join("");
+
+        STATE.MOM = buildMoments(D, STATE.MS, STATE.ME, STATE.MD);
+        document.getElementById("moments").innerHTML = STATE.MOM.map((m, i) => `
+  <button class="mo" data-i="${i}" data-t="${m.t}">
+    <span class="tm">${fmt(m.t)}<small>${relTxt(m.t)}</small></span>
+    <span class="pic" style="background:${m.c}">${I(m.ic, 17)}</span>
+    <span class="tt"><b>${m.title}</b><span class="dd">${m.detail}</span></span>
+    <span class="pl">▶ watch</span></button>`).join("");
+
+        const maxT = Math.max(1, ...D.tempo.map((x) => x.trans));
+        const maxA = Math.max(1, ...D.tempo.map((x) => x.att));
+        document.getElementById("tempo").innerHTML = D.tempo.map((q) => {
+          const inside = Math.max(0, Math.min(q.hi, STATE.ME) - Math.max(q.lo, STATE.MS));
+          const cx = inside <= 0 ? "entirely outside the match"
+            : inside < (q.hi - q.lo) * 0.9 ? `only ${secs(inside)} of this block is match time` : "whole block inside the match";
+          const bar = (lb, v, max, c, txt) => `<div class="row"><span class="lb">${lb}</span>
+            <span class="tk"><i style="width:${max ? (100 * v) / max : 0}%;background:${c}"></i></span>
+            <span class="vl">${txt}</span></div>`;
+          return `<div class="tq ${inside < (q.hi - q.lo) * 0.9 ? "off" : ""}">
+            <h4>${fmt(q.lo)} to ${fmt(q.hi)}</h4><div class="cx">${cx}</div>
+            ${bar("attacks", q.att, maxA, "var(--c-attack)", q.att)}
+            ${bar("transitions", q.trans, maxT, "var(--c-grip)", q.trans)}</div>`;
+        }).join("");
+        document.getElementById("tempo-note").innerHTML =
+          `60s blocks of <b>video</b>. Per-athlete speed (blue/white) is not computed by the current
+           pipeline, which is why those bars are absent here.`;
+
+        document.getElementById("reftbl").innerHTML =
+          `<tr><th>time</th><th>call</th><th>confidence</th><th></th></tr>` +
+          D.referee.map((r) => {
+            const n = REFNAME[r.event] || REFNAME.sinalizacao;
+            const c = r.decoded_conf != null ? r.decoded_conf : r.score_apex;
+            const confCell = c != null ? `<span class="pill mute">${pctd(c)}</span>` : `<span class="pill mute">n/a</span>`;
+            return `<tr>
+              <td>${fmt(r.t)}<div style="font-size:12px;color:var(--tx3)">${num(r.t, 2)}s · ${relTxt(r.t)}</div></td>
+              <td><div class="rf"><span class="pic">${I(n.ic, 18)}</span><div><b>${n.n}</b>
+                <div style="font-size:12.5px;color:var(--tx2)">${n.d}</div></div></div></td>
+              <td>${confCell}</td>
+              <td><button class="seek" data-t="${r.t}">▶ watch</button></td></tr>`;
+          }).join("");
+
+        const hasScore = D.outcomes.scores > 0, hasShido = D.outcomes.shido > 0;
+        const missing = [];
+        if (!hasScore) missing.push(["Score", "no ippon detected in this video"]);
+        if (!hasShido) missing.push(["Shido", "no penalty detected in this video"]);
+        missing.push(["Osaekomi / toketa", "the classifier does not tell these two events apart yet"]);
+        missing.push(["Hajime", "not in the classifier vocabulary (mate covers the stoppages)"]);
+        document.getElementById("ref-missing").innerHTML = missing
+          .map(([a, b]) => `<li><b>${a}</b><span class="a2">${b}</span></li>`).join("");
+        document.getElementById("cnt-ref").textContent = `${D.referee.length} calls · ${D.outcomes.scores} scores`;
+      }
+
+      // Comparativo entre lutas: junta num lugar so o que separa vitoria de derrota.
+      // Tudo derivado de MATCHES, sem recalcular nada no gerador.
+      function renderCompare() {
+        const rows = MATCH_META.map((meta) => {
+          const m = MATCHES[meta.key];
+          const mine = attemptsOf(m, true), theirs = attemptsOf(m, false);
+          const theirsSolo = theirs.filter((a) => a.outcome === "solo").length;
+          const mins = m.match_dur / 60;
+          const fa = firstAttackRel(m);
+          const d = decisive(m);
+          const dName = d ? (d.tech ? TECHNAME[d.tech].n : "unclassified") : null;
+          const dWho = d ? (d.gi.pred === m.athlete_color ? shortName(m.athlete) : shortName(m.opponent)) : null;
+          return {
+            label: tr(meta.label), won: didWin(m), dur: m.match_dur,
+            first: fa, rate: mine.length / mins,
+            held: theirs.length - theirsSolo, oppN: theirs.length,
+            ground: (100 * m.time_groups.ground) / m.match_dur,
+            openLat: openLat(m), deciding: d ? `${dName} · ${dWho}` : "not detected",
+          };
+        });
+        document.getElementById("compare").innerHTML =
+          `<tr><th>match</th><th>result</th><th>length</th><th>1st attempt</th>
+               <th>attempts/min</th><th>opp. attacks held</th><th>ground</th>
+               <th>grip &rarr; 1st attack</th><th>deciding action</th></tr>` +
+          rows.map((r) => `<tr>
+            <td style="font-size:13px">${r.label}</td>
+            <td><span class="pill ${r.won ? "ok" : "bad"}">${r.won ? "win" : "loss"}</span></td>
+            <td class="num">${fmt(r.dur)}</td>
+            <td class="num">${r.first === null ? "n/a" : secs(r.first)}</td>
+            <td class="num">${num(r.rate, 2)}</td>
+            <td class="num">${r.held} of ${r.oppN}</td>
+            <td class="num">${Math.round(r.ground)}%</td>
+            <td class="num">${secs(r.openLat)}</td>
+            <td style="font-size:13px">${r.deciding}</td></tr>`).join("");
+
+        const wins = rows.filter((r) => r.won), losses = rows.filter((r) => !r.won);
+        const avg = (a, f) => (a.length ? a.reduce((x, r) => x + f(r), 0) / a.length : null);
+        const fw = avg(wins, (r) => r.first), fl = avg(losses, (r) => r.first);
+        const conceded = (a) => a.reduce((x, r) => x + (r.oppN - r.held), 0);
+        document.getElementById("compare-note").innerHTML =
+          `Across ${rows.length} matches the opponent reached the ground
+           ${pl(conceded(losses), "time", "times")} in the ${losses.length} losses and
+           ${pl(conceded(wins), "time", "times")} in the ${wins.length} wins.
+           ${fw !== null && fl !== null
+             ? `The first attempt came at ${secs(fl)} on average in the losses against ${secs(fw)} in the wins.`
+             : ""}
+           With ${rows.length} matches and single-digit denominators these are directions to test,
+           not established patterns; and every per-athlete split inherits the attribution confidence
+           reported on each attempt.`;
+        document.getElementById("cnt-compare").textContent = `${rows.length} matches`;
+      }
+
+      function renderChecks(D, isGlobal) {
+        const items = dataChecks(D, isGlobal);
+        const det = document.getElementById("det-checks");
+        if (!items.length) { det.style.display = "none"; return; }
+        det.style.display = "";
+        document.getElementById("checks-list").innerHTML = items.map((t) => `<li>${t}</li>`).join("");
+        document.getElementById("cnt-checks").textContent = `${items.length} flagged`;
+      }
+
+      // experimental: opponents faced more than once, and the pre-attack grip
+      // duration comparison -- both Global-only, both marked "experimental".
+      function renderH2H() {
+        const h2h = headToHead();
+        const det = document.getElementById("det-h2h");
+        if (!h2h.length) { det.style.display = "none"; return; }
+        det.style.display = "";
+        document.getElementById("h2h").innerHTML =
+          `<tr><th>opponent</th><th>match</th><th>result</th><th>opp. attempts</th>
+               <th>to the ground</th><th>opp. sutemi</th><th>grip &rarr; 1st attack</th></tr>` +
+          h2h.flatMap((row) => row.matches.map((m) => `<tr>
+            <td style="font-size:13px">${row.opponent}</td>
+            <td style="font-size:13px">${tr(m.competition)}</td>
+            <td><span class="pill ${m.won ? "ok" : "bad"}">${m.won ? "win" : "loss"}</span></td>
+            <td class="num">${m.n}</td>
+            <td class="num">${m.toGround}</td>
+            <td class="num">${m.sutemi} of ${m.n}</td>
+            <td class="num">${secs(m.openLat)}</td></tr>`).join(""))
+          .join("");
+        document.getElementById("cnt-h2h").textContent = `${h2h.length} rematch${h2h.length === 1 ? "" : "es"}`;
+
+        const g = attacksBeforeSettledGrip();
+        document.getElementById("grip-note").innerHTML = g.lossN && g.winN
+          ? `Median grip time right before an opponent attempt: ${secs(g.lossMedian)} in the losses (n=${g.lossN})
+             versus ${secs(g.winMedian)} in the wins (n=${g.winN}).`
+          : noData("Not enough opponent attempts to compare.");
+      }
+
+      function loadMatch(key) {
+        STATE.key = key; STATE.isGlobal = key === "global";
+        const D = STATE.isGlobal ? GLOBAL : MATCHES[key];
+        STATE.D = D;
+        loop = null; curMom = -1; lastKey = null;
+
+        document.getElementById("hdr-title").textContent = `Coach report · ${D.athlete}`;
+        document.title = `Coach report · ${D.athlete}`;
+        document.getElementById("global-banner-txt").textContent =
+          `Aggregate of the ${nMatches()} analysed matches.`;
+        document.getElementById("hdr-id").textContent = STATE.isGlobal ? tr(D.match_id) : `${D.opponent} · ${tr(D.competition)}`;
+        const chips = [];
+        if (STATE.isGlobal) {
+          chips.push(["Matches", String(nMatches())], ["Record", D.record],
+                     ["Attempts", `${D.throws.n} · ${D.throws.solo} to the ground`],
+                     ["Judogi", giSpread().map(([c, k]) => `${giSwatch(c)}${cname(c)} in ${k}`).join(", ")]);
+        } else {
+          chips.push(["Match", fmt(D.match_dur)],
+                      ["Judogi", `${giSwatch(D.athlete_color)}${cname(D.athlete_color)}`],
+                      ["Attempts", `${D.throws.n} · ${D.throws.solo} to the ground`],
+                      ["Active combat", Math.round((100 * D.time_groups.active) / D.match_dur) + "%"]);
+        }
+        if (!STATE.isGlobal) chips.push(["Result", didWin(D) ? "win" : "loss"]);
+        document.getElementById("hdr-chips").innerHTML = chips
+          .map(([k, v]) => `<span class="chip ${!STATE.isGlobal && k === "Result" ? (didWin(D) ? "ok" : "bad") : ""}">${k} <b>${v}</b></span>`)
+          .join("");
+
+        const stage = document.getElementById("stage");
+        const roteiro = document.getElementById("roteiro");
+        const detalhes = document.getElementById("detalhes");
+        // Na visao global os blocos que dependem de uma luta unica somem, mas a secao
+        // de detalhes fica: o comparativo entre lutas so existe ali.
+        document.getElementById("det-compare").style.display = STATE.isGlobal ? "" : "none";
+        document.getElementById("det-h2h").style.display = STATE.isGlobal ? "" : "none";
+        document.getElementById("det-ref").style.display = STATE.isGlobal ? "none" : "";
+        document.getElementById("det-pace").style.display = STATE.isGlobal ? "none" : "";
+        detalhes.style.display = "";
+        if (STATE.isGlobal) {
+          stage.style.display = "none"; roteiro.style.display = "none";
+          renderCompare();
+          renderH2H();
+        } else {
+          stage.style.display = ""; roteiro.style.display = "";
+          STATE.VD = D.video_dur; STATE.MS = D.match_start; STATE.ME = D.match_end; STATE.MD = D.match_dur;
+          VSRC.src = "../videos-competicoes/" + D.video;
+          V.load();
+          renderTimeline();
+        }
+        renderPov();
+        renderChecks(D, STATE.isGlobal);
+        if (!STATE.isGlobal) paint(0);
+      }
+
+      const sel = document.getElementById("match-select");
+      MATCH_META.forEach((m) => {
+        const o = document.createElement("option");
+        o.value = m.key; o.textContent = tr(m.label);
+        sel.appendChild(o);
+      });
+      const gOpt = document.createElement("option");
+      gOpt.value = "global"; gOpt.textContent = `Global — all matches (${GLOBAL.record})`;
+      sel.appendChild(gOpt);
+      sel.addEventListener("change", () => loadMatch(sel.value));
+
+      loadMatch(MATCH_META[0].key);
+    </script>
+  </body>
+</html>
