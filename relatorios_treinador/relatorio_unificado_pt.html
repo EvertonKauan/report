@@ -7586,7 +7586,13 @@
         } else {
           stage.style.display = ""; roteiro.style.display = "";
           STATE.VD = D.video_dur; STATE.MS = D.match_start; STATE.ME = D.match_end; STATE.MD = D.match_dur;
-          VSRC.src = "../videos-competicoes/" + D.video;
+          const VIDEO_HOSTED = {
+            "gramd slam dusseldorf 2020.mp4": "https://github.com/EvertonKauan/report/releases/download/v1-videos/gramd.slam.dusseldorf.2020.mp4",
+            "Grand Slam Düsseldorf.mp4": "https://github.com/EvertonKauan/report/releases/download/v1-videos/Grand.Slam.Dusseldorf.mp4",
+            "mundial toquio 2019.mp4": "https://github.com/EvertonKauan/report/releases/download/v1-videos/mundial.toquio.2019.mp4",
+            "slam osaka 2018.mp4": "https://github.com/EvertonKauan/report/releases/download/v1-videos/slam.osaka.2018.mp4",
+          };
+          VSRC.src = VIDEO_HOSTED[D.video] || ("../videos-competicoes/" + D.video);
           V.load();
           renderTimeline();
         }
