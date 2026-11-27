@@ -669,8 +669,9 @@
 
       // did this solo attempt actually look like it scored? a referee call of type
       // score/sinalizacao, near a throwing/separating phase boundary, right after it.
-      const scoreSignal = (a, D) => {
+      const scoreSignal = (a, D, useModel) => {
         if (a.outcome !== "solo") return false;
+        if (useModel && modelScored(a, D)) return true;
         return (D.referee || []).some((r) =>
           (r.cat === "score" || r.cat === "sinalizacao") &&
           (r.edge_phase === "throwing" || r.edge_phase === "separating") &&
@@ -856,7 +857,7 @@
       const PREROLL = 2.5, TAIL = 3.0;
 
       /* ---- score timeline (patch) ---- */
-      const SCL = {"row": "score", "legend": "Score (model)", "thr": "threshold", "tip": "score", "phases": "phases", "conf": "confidence", "card_tag": "Model", "card_t": "Scores detected by the model", "card_big": "{n} markings", "none": "no peak ≥{thr}%", "card_d": "4 s windows with probability ≥ {thr}% of a scoring marking. Peaks: {list}.", "m_best": "scoring model: {k} of {n} attempts ≥{thr}% · mean confidence {c}", "m_suf": "model: {k} of {n} throws suffered with score ≥{thr}%", "m_dec": "model: {p}% score at {t}", "chk": "Scoring model: {k} of {n} attempts that went to the ground had probability ≥ {thr}%.", "att": "score (model) {p}%", "att_none": "score (model) n/a", "note": "Probability of a scoring marking in 4 s windows (1 s step) — {modelo}. Dashed line: {thr}%.", "at": "at", "etapa": "stage"};
+      const SCL = {"row": "score", "legend": "Score (model)", "thr": "threshold", "tip": "score", "phases": "phases", "conf": "confidence", "card_tag": "Model", "card_t": "Scores detected by the model", "card_big": "{n} markings", "none": "no peak ≥{thr}%", "card_d": "4 s windows with probability ≥ {thr}% of a scoring marking. Peaks: {list}.", "m_best": "scoring model: {k} of {n} attempts ≥{thr}% · mean confidence {c}", "m_suf": "model: {k} of {n} throws suffered with score ≥{thr}%", "m_dec": "model: {p}% score at {t}", "chk": "Scoring model: {k} of {n} attempts that went to the ground had probability ≥ {thr}%.", "att": "scored · model {p}%", "att_lo": "no score signal · model {p}%", "att_none": "model n/a", "note": "Probability of a scoring marking in 4 s windows (1 s step) — {modelo}. Dashed line: {thr}%.", "at": "at", "etapa": "stage"};
       const SCORE_THR = 0.5, SCPCT = Math.round(SCORE_THR * 100);
       const scWins = (key) => {
         const m = SCORE_MODEL[key]; if (!m) return [];
@@ -878,6 +879,8 @@
         });
         return out;
       };
+      const keyOf = (D) => Object.keys(MATCHES).find((k) => MATCHES[k] === D);
+      const modelScored = (a, D) => { const r = scMax(keyOf(D), a.start - 3, a.end + 6); return !!r && r.p >= SCORE_THR; };
       const scFill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 
       const __renderTimeline = renderTimeline;
@@ -950,19 +953,12 @@
         document.querySelectorAll("#atk .acard").forEach((el, i) => {
           const a = D.attempts[i]; if (!a) return;
           const r = attScore(a, STATE.key); if (!SCORE_MODEL[a.match_key || STATE.key]) return;
-          const html = r ? pillSc(scFill(SCL.att, { p: Math.round(100 * r.p) }), r.p >= SCORE_THR) : pillSc(SCL.att_none, false);
+          const html = r ? pillSc(scFill(r.p >= SCORE_THR ? SCL.att : SCL.att_lo, { p: Math.round(100 * r.p) }), r.p >= SCORE_THR) : pillSc(SCL.att_none, false);
           const tag = el.querySelector(".match-tag");
           tag ? tag.insertAdjacentHTML("beforebegin", html) : el.insertAdjacentHTML("beforeend", html);
         });
       };
 
-      const __dataChecks = dataChecks;
-      dataChecks = function (D, isGlobal) {
-        const out = __dataChecks(D, isGlobal);
-        const solo = D.attempts.filter((a) => a.outcome === "solo"), rs = solo.map((a) => attScore(a, STATE.key)).filter(Boolean);
-        if (rs.length) out.push(scFill(SCL.chk, { k: rs.filter((x) => x.p >= SCORE_THR).length, n: solo.length, thr: SCPCT }));
-        return out;
-      };
 
 
       const posX = (t) => (100 * t) / STATE.VD + "%";
@@ -1033,7 +1029,7 @@
           const ctx = isGlobal ? MATCHES[a.match_key] : D;
           if (out[a.tech]) {
             out[a.tech].n++;
-            if (scoreSignal(a, ctx)) out[a.tech].scored++;
+            if (scoreSignal(a, ctx, true)) out[a.tech].scored++;
           }
         });
         return out;
@@ -1081,7 +1077,7 @@
       }
       function groundVsScoreCheck(D, isGlobal) {
         const solo = D.attempts.filter((a) => a.outcome === "solo");
-        const withScore = solo.filter((a) => scoreSignal(a, isGlobal ? MATCHES[a.match_key] : D));
+        const withScore = solo.filter((a) => scoreSignal(a, isGlobal ? MATCHES[a.match_key] : D, true));
         return { n: solo.length, withScore: withScore.length };
       }
       function dataChecks(D, isGlobal) {
