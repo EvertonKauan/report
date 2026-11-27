@@ -340,19 +340,10 @@
       :root { --c-score: #4f46e5; }
       @media (prefers-color-scheme: dark) { :root { --c-score: #8f9bff; } }
       .striplabels .b { height: 22px; line-height: 22px; }
-      .striplabels .sc { height: 42px; line-height: 42px; margin-top: 2px; }
       .band { height: 22px; background: transparent; overflow: visible; }
       .band i { box-sizing: border-box; min-width: 3px; border: 1px solid var(--bg); border-radius: 6px; transition: filter .12s; }
       .band i:hover { filter: brightness(1.12); }
       .band i.out { opacity: .38; }
-      .srow { position: relative; height: 42px; margin-top: 5px; border-radius: 9px; background: var(--surface2); overflow: hidden; }
-      .srow svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-      .srow .sdot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%;
-                    background: var(--c-score); box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }
-      .srow .slb { position: absolute; transform: translate(8px, -50%); font-size: 10px; font-weight: 800; color: var(--c-score);
-                   pointer-events: none; font-variant-numeric: tabular-nums; text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface); }
-      .srow .sthr { position: absolute; left: 6px; font-size: 9.5px; color: var(--tx3); pointer-events: none; }
-      .score-note { font-size: 11.5px; color: var(--tx3); margin-top: 6px; }
       .pill.sc { background: color-mix(in srgb, var(--c-score) 15%, transparent); color: var(--c-score); }
       .pill.sc.off { background: var(--surface2); color: var(--tx2); }
     </style>
@@ -521,7 +512,7 @@
           </div>
           <div class="strip" id="strip">
             <div class="band" id="band"></div>
-            <div class="srow" id="row-score"></div>
+            <div class="mrow" id="row-score"></div>
             <div class="mrow" id="row-att"></div>
             <div class="mrow" id="row-tech"></div>
             <div class="mrow" id="row-ref"></div>
@@ -905,37 +896,14 @@
           return `<i${out} style="left:${posX(b.start)};width:${wid(b.end - b.start)};background:${gg.c}"
             title="${gg.lb} · ${fmt(b.start)} - ${fmt(b.end)} · ${secs(b.end - b.start)}"></i>`;
         }).join("");
-        // 2) faixa de pontuacao do modelo
-        const row = document.getElementById("row-score"), ws = scWins(key);
+        // 2) marcadores de pontuacao (modelo): um icone onde P >= limiar, como as demais linhas
+        const row = document.getElementById("row-score"), lbl = document.getElementById("lbl-score");
+        const peaks = scPeaks(key), has = scWins(key).length > 0;
+        if (lbl) lbl.style.display = has ? "" : "none";
         if (!row) return;
-        const lbl = document.getElementById("lbl-score");
-        if (lbl) lbl.style.display = ws.length ? "" : "none";
-        const nt = document.getElementById("score-note"); if (nt) nt.style.display = ws.length ? "" : "none";
-        if (!ws.length) { row.style.display = "none"; return; }
-        row.style.display = "";
-        const W = 1000, H = 42, PAD = 5, xs = (t) => (W * t) / STATE.VD, ys = (p) => H - PAD - p * (H - 2 * PAD);
-        const m = SCORE_MODEL[key];
-        const pts = ws.map((w) => `${xs(w.t).toFixed(1)},${ys(w.p).toFixed(1)}`);
-        const area = `M${xs(ws[0].t).toFixed(1)},${H} L${pts.join(" L")} L${xs(ws[ws.length - 1].t).toFixed(1)},${H} Z`;
-        const hot = ws.filter((w) => w.p >= SCORE_THR).map((w) =>
-          `<rect x="${xs(w.t - m.step / 2).toFixed(1)}" y="0" width="${xs(m.step).toFixed(1)}" height="${H}" fill="var(--c-score)" opacity=".16"/>`).join("");
-        const hit = ws.map((w) =>
-          `<rect x="${xs(w.t - m.step / 2).toFixed(1)}" y="0" width="${xs(m.step).toFixed(1)}" height="${H}" fill="transparent"><title>${fmt(w.t)} · ${SCL.tip} ${Math.round(100 * w.p)}%</title></rect>`).join("");
-        const peaks = scPeaks(key);
-        row.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-            <defs><linearGradient id="scg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="var(--c-score)" stop-opacity=".55"/><stop offset="1" stop-color="var(--c-score)" stop-opacity=".05"/></linearGradient></defs>
-            ${hot}<path d="${area}" fill="url(#scg)"/>
-            <polyline points="${pts.join(" ")}" fill="none" stroke="var(--c-score)" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-            <line x1="0" x2="${W}" y1="${ys(SCORE_THR)}" y2="${ys(SCORE_THR)}" stroke="var(--tx3)" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" opacity=".7"/>
-            ${hit}</svg>` +
-          peaks.map((p) => `<span class="sdot" style="left:${posX(p.t)};top:${ys(p.p)}px"></span>
-            <span class="slb" style="left:${posX(p.t)};top:${ys(p.p)}px">${Math.round(100 * p.p)}%</span>`).join("");
-        const lg = document.getElementById("legend");
-        lg.innerHTML += `<span><i class="sw" style="background:var(--c-score)"></i>${SCL.legend}</span>`;
-        let note = document.getElementById("score-note");
-        if (!note) { note = document.createElement("div"); note.id = "score-note"; note.className = "score-note"; lg.parentNode.parentNode.appendChild(note); }
-        note.textContent = scFill(SCL.note, { modelo: m.modelo.replace('etapa', SCL.etapa), thr: SCPCT });
+        row.style.display = has ? "" : "none";
+        row.innerHTML = peaks.map((p) =>
+          `<span class="m" data-t="${p.t}" title="${SCL.tip} · ${fmt(p.t)} · ${Math.round(100 * p.p)}%" style="left:${posX(p.t)};color:var(--c-score)">${I("ippon", 15)}</span>`).join("");
       };
 
       // 3) metrica do modelo nos cards
